@@ -313,28 +313,31 @@ var RECOV=['Se as cargas caírem por 2 treinos seguidos, ou se a dor não passar
 
 /* ================= NUTRIÇÃO: SUGESTÕES =================
    Cada item é [id do alimento em alimentos.js, gramas, rótulo]. Calorias e macros são calculados da tabela, nunca digitados aqui.
-   tipo: cafe · prato (almoço e jantar) · lanche. Sem arroz e sem feijão, a pedido. */
+   tipo: cafe · prato (almoço e jantar) · lanche. A pedido: sem arroz, feijão e abóbora; de peixe, só sardinha em lata. */
 var MEALS=[{n:'Café da manhã',t:'cafe'},{n:'Almoço',t:'prato'},{n:'Lanche',t:'lanche'},{n:'Jantar',t:'prato'}];
 var SUG=[
- {t:'cafe',n:'Ovos com aveia e banana',it:[[488,135,'Ovo cozido (3 unidades)'],[486,60,'Clara cozida'],[7,40,'Aveia'],[182,75,'Banana (1 unidade)']]},
- {t:'cafe',n:'Ovos, queijo minas e mamão',it:[[488,135,'Ovo cozido (3 unidades)'],[461,30,'Queijo minas frescal'],[225,170,'Mamão (1 fatia)'],[7,20,'Aveia']]},
+ {t:'cafe',n:'Ovos com aveia e banana',it:[[488,135,'3 ovos inteiros'],[486,66,'2 claras'],[7,40,'Aveia'],[182,75,'Banana (1 unidade)']]},
+ {t:'cafe',n:'Ovos, queijo minas e mamão',it:[[488,135,'3 ovos inteiros'],[461,30,'Queijo minas frescal'],[225,170,'Mamão (1 fatia)'],[7,20,'Aveia']]},
+ {t:'cafe',n:'Pão integral com ovos e queijo',it:[[52,50,'Pão integral (2 fatias)'],[488,90,'2 ovos inteiros'],[486,66,'2 claras'],[461,30,'Queijo minas frescal'],[225,170,'Mamão (1 fatia)']]},
+ {t:'cafe',n:'Sardinha em lata com ovos e pão',it:[[319,41.5,'Sardinha em lata, em óleo (1 unidade)'],[488,45,'1 ovo inteiro'],[486,99,'3 claras'],[52,50,'Pão integral (2 fatias)'],[225,170,'Mamão (1 fatia)']]},
+ {t:'cafe',n:'Ovos, sardinha em lata e batata-doce',it:[[488,45,'1 ovo inteiro'],[486,99,'3 claras'],[319,41.5,'Sardinha em lata, em óleo (1 unidade)'],[88,200,'Batata-doce cozida'],[157,80,'Tomate']]},
+ {t:'cafe',n:'Ovos com bacon e pão integral',tag:'até 2x por semana',it:[[488,90,'2 ovos inteiros'],[486,66,'2 claras'],[445,15,'Bacon (toucinho frito)'],[52,50,'Pão integral (2 fatias)'],[225,170,'Mamão (1 fatia)']]},
  {t:'cafe',n:'Iogurte com whey, aveia e morango',it:[[449,200,'Iogurte natural desnatado'],['whey',30,'Whey'],[7,40,'Aveia'],[239,150,'Morango'],[589,10,'Castanha-do-pará']]},
- {t:'cafe',n:'Pão integral com ovos e queijo',it:[[52,50,'Pão integral (2 fatias)'],[488,90,'Ovo cozido (2 unidades)'],[486,60,'Clara cozida'],[461,30,'Queijo minas frescal'],[225,170,'Mamão (1 fatia)']]},
- {t:'cafe',n:'Ovos com bacon e pão integral',tag:'até 2x por semana',it:[[488,90,'Ovo cozido (2 unidades)'],[486,60,'Clara cozida'],[445,15,'Bacon (toucinho frito)'],[52,50,'Pão integral (2 fatias)'],[225,170,'Mamão (1 fatia)']]},
  {t:'prato',n:'Frango com batata-doce',it:[[410,180,'Peito de frango grelhado'],[88,300,'Batata-doce cozida'],[78,50,'Alface'],[157,100,'Tomate'],[260,8,'Azeite (1 colher de sopa)']]},
+ {t:'prato',n:'Frango com batata e cenoura',it:[[410,180,'Peito de frango grelhado'],[91,350,'Batata cozida'],[109,100,'Cenoura cozida'],[260,8,'Azeite (1 colher de sopa)']]},
  {t:'prato',n:'Patinho com batata e brócolis',it:[[377,150,'Patinho grelhado'],[91,300,'Batata cozida'],[100,100,'Brócolis cozido'],[260,8,'Azeite (1 colher de sopa)']]},
- {t:'prato',n:'Merluza com batata e cenoura',it:[[301,220,'Merluza assada'],[91,300,'Batata cozida'],[109,100,'Cenoura cozida'],[260,12,'Azeite']]},
- {t:'prato',n:'Sardinha assada com mandioca',it:[[318,150,'Sardinha assada'],[129,180,'Mandioca cozida'],[78,50,'Alface'],[157,100,'Tomate'],[260,8,'Azeite (1 colher de sopa)']]},
- {t:'prato',n:'Salada de atum com batata e ovo',it:[[277,150,'Atum em óleo, escorrido'],[91,300,'Batata cozida'],[488,45,'Ovo cozido (1 unidade)'],[78,50,'Alface'],[157,100,'Tomate']]},
- {t:'prato',n:'Lombo suíno com abóbora e couve',it:[[432,160,'Lombo suíno assado'],[64,300,'Abóbora cabotiá cozida'],[116,80,'Couve refogada']]},
- {t:'prato',n:'Sobrecoxa com cará e brócolis',it:[[413,150,'Sobrecoxa sem pele assada'],[102,200,'Cará cozido'],[100,100,'Brócolis cozido']]},
- {t:'prato',n:'Salmão com batata e brócolis',it:[[317,160,'Salmão grelhado'],[91,250,'Batata cozida'],[100,100,'Brócolis cozido']]},
+ {t:'prato',n:'Contrafilé com batata e salada',it:[[346,170,'Contrafilé sem gordura, grelhado'],[91,300,'Batata cozida'],[78,50,'Alface'],[157,100,'Tomate'],[260,8,'Azeite (1 colher de sopa)']]},
+ {t:'prato',n:'Carne moída com batata e cenoura',it:[[326,150,'Acém moído cozido'],[91,350,'Batata cozida'],[109,100,'Cenoura cozida']]},
+ {t:'prato',n:'Coxão mole com mandioca e couve',it:[[351,150,'Coxão mole cozido'],[129,150,'Mandioca cozida'],[116,60,'Couve refogada']]},
  {t:'prato',n:'Maminha com mandioca e salada',it:[[368,180,'Maminha grelhada'],[129,180,'Mandioca cozida'],[152,40,'Rúcula'],[157,100,'Tomate'],[260,8,'Azeite (1 colher de sopa)']]},
+ {t:'prato',n:'Sobrecoxa com cará e brócolis',it:[[413,150,'Sobrecoxa sem pele assada'],[102,200,'Cará cozido'],[100,100,'Brócolis cozido']]},
+ {t:'prato',n:'Lombo suíno com batata-doce e couve',it:[[432,150,'Lombo suíno assado'],[88,220,'Batata-doce cozida'],[116,60,'Couve refogada']]},
+ {t:'prato',n:'Sardinha em lata com batata, ovos e salada',it:[[319,83,'Sardinha em lata, em óleo (2 unidades)'],[91,350,'Batata cozida'],[488,45,'1 ovo inteiro'],[486,99,'3 claras'],[78,50,'Alface'],[157,100,'Tomate']]},
  {t:'lanche',n:'Whey, maçã e queijo minas',it:[['whey',30,'Whey'],[222,150,'Maçã (1 unidade)'],[461,40,'Queijo minas frescal']]},
  {t:'lanche',n:'Iogurte com whey e banana',it:[[449,200,'Iogurte natural desnatado'],['whey',30,'Whey'],[182,75,'Banana (1 unidade)'],[589,10,'Castanha-do-pará']]},
- {t:'lanche',n:'Sanduíche de atum',it:[[52,50,'Pão integral (2 fatias)'],[277,100,'Atum em óleo, escorrido'],[157,80,'Tomate']]},
- {t:'lanche',n:'Ovos, maçã e castanha',it:[[488,90,'Ovo cozido (2 unidades)'],[486,100,'Clara cozida'],[222,150,'Maçã (1 unidade)'],[589,10,'Castanha-do-pará']]},
- {t:'lanche',n:'Sardinha em lata com ovo e pão',it:[[319,60,'Sardinha em óleo'],[486,100,'Clara cozida'],[52,25,'Pão integral (1 fatia)'],[157,80,'Tomate']]}
+ {t:'lanche',n:'Sanduíche de frango e queijo',it:[[52,50,'Pão integral (2 fatias)'],[408,90,'Peito de frango cozido'],[461,20,'Queijo minas frescal'],[157,80,'Tomate']]},
+ {t:'lanche',n:'Ovos, maçã e castanha',it:[[488,90,'2 ovos inteiros'],[486,99,'3 claras'],[222,150,'Maçã (1 unidade)'],[589,10,'Castanha-do-pará']]},
+ {t:'lanche',n:'Sardinha em lata com claras e pão',it:[[319,41.5,'Sardinha em lata, em óleo (1 unidade)'],[486,99,'3 claras'],[52,50,'Pão integral (2 fatias)'],[157,80,'Tomate']]}
 ];
 var GOALS={kcal:2000,p:155,c:190,g:65,agua:2500,aguaMax:3000};
 
@@ -1000,6 +1003,15 @@ function dailyAction(a,ds){
 }
 
 /* ================= COMIDA E ÁGUA ================= */
+var BUTTER=[261,5,'Manteiga'];
+var EGGS={488:['Ovo inteiro','ovo inteiro','ovos inteiros'],486:['Clara','clara','claras']};
+function hasEgg(g){return g.it.some(function(x){return EGGS[x[0]];});}
+/* nome depois de mudar os gramas: ovos e claras mostram a contagem quando ela é exata; nos demais a medida antiga sai do nome */
+function renameFor(it,gr){
+  var e=EGGS[it.id],f=foodById(it.id),u=f&&f[6]&&f[6][0],k=e&&u?gr/u[1]:0;
+  if(e&&/^(\d+ (ovo|clara)|Ovo inteiro|Clara)/.test(it.n))return k>=1&&k%1===0?k+' '+e[k===1?1:2]:e[0];
+  return it.n.replace(/ \([^)]*(unidade|fatia|colher)[^)]*\)$/,'');
+}
 var foodDay=null; // null = hoje
 function dayKey(){return foodDay||todayStr();}
 function foodOf(k){var d=db.food[k]||{};return {m:MEALS.map(function(_,i){return (d.m&&d.m[i])||[];}),w:d.w||[]};}
@@ -1038,7 +1050,7 @@ function viewDieta(){
     h+=it.map(function(x,j){return '<div class="row" style="border-bottom:1px solid var(--line)"><button class="sp" style="background:none;text-align:left;padding:8px 0;font-weight:500" data-a="fgram" data-m="'+i+'" data-j="'+j+'">'+esc(x.n)+'<div class="sub" style="font-size:13px">'+fmtKg(x.gr)+' g · '+Math.round(x.v[0]*x.gr/100)+' kcal · P '+Math.round(x.v[1]*x.gr/100)+' g</div></button><button class="btn-ghost btn-sm" data-a="fdel" data-m="'+i+'" data-j="'+j+'" aria-label="Remover '+esc(x.n)+'">✕</button></div>';}).join('');
     h+='<div class="row" style="margin-top:10px"><button class="btn-acc btn-sm sp" data-nav="dieta/sug/'+i+'">Ver sugestões</button><button class="btn-sm sp" data-nav="dieta/add/'+i+'">Buscar alimento</button></div></div>';
   });
-  h+='<div class="sub" style="font-size:12.5px;margin:8px 2px">Metas são estimativas por fórmula, para ajustar pela média do seu peso. Alimentos: tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011). Medidas caseiras: IBGE, POF 2008-2009. Whey: média do USDA, até você informar o seu rótulo.</div>';
+  h+='<div class="sub" style="font-size:12.5px;margin:8px 2px">Metas são estimativas por fórmula, para ajustar pela média do seu peso. Alimentos: tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011). Medidas caseiras: IBGE, POF 2008-2009. Clara de 33 g e whey: média do USDA, o whey até você informar o seu rótulo.</div>';
   return h;
 }
 function subTop(t){return '<div class="top"><button class="back btn-ghost" data-nav="dieta" aria-label="Voltar">'+ICON.back+'</button><h1>'+t+'</h1></div>';}
@@ -1046,7 +1058,7 @@ function viewSug(){
   var m=MEALS[route.m],left=db.goals.kcal-dayTotals(dayKey()).t[0];
   return subTop(m.n)+'<div class="sub">Pesos com a comida já pronta. Depois de adicionar, toque no alimento para mudar os gramas.</div>'+SUG.map(function(g,i){
     if(g.t!==m.t)return '';var it=sugItems(g),t=sumItems(it);
-    return '<div class="card" data-sug="'+i+'"><h3>'+esc(g.n)+'</h3>'+(g.tag?'<span class="pill">'+esc(g.tag)+'</span> ':'')+(t[0]>left?'<span class="pill bad">passa da meta de hoje</span>':'')+'<div style="margin:6px 0;font-size:14.5px">'+macroTxt(t)+'</div><div class="sub">'+it.map(function(x){return esc(x.n)+' '+x.gr+' g';}).join(' · ')+'</div><button class="btn-acc btn-sm" style="width:100%;margin-top:10px" data-a="sugadd" data-i="'+i+'">Adicionar</button></div>';
+    return '<div class="card" data-sug="'+i+'"><h3>'+esc(g.n)+'</h3>'+(g.tag?'<span class="pill">'+esc(g.tag)+'</span> ':'')+(t[0]>left?'<span class="pill bad">passa da meta de hoje</span>':'')+'<div style="margin:6px 0;font-size:14.5px">'+macroTxt(t)+'</div><div class="sub">'+it.map(function(x){return (/\)$/.test(x.n)?esc(x.n.slice(0,-1))+', '+fmtKg(x.gr)+' g)':esc(x.n)+' ('+fmtKg(x.gr)+' g)');}).join(' · ')+'</div>'+(hasEgg(g)?'<div class="sub" style="margin-top:6px"><b>Ovos mexidos ou cozidos.</b> O total considera preparo sem gordura.</div>':'')+'<button class="btn-acc btn-sm" style="width:100%;margin-top:10px" data-a="sugadd" data-i="'+i+'">Adicionar</button>'+(hasEgg(g)?'<button class="btn-ghost btn-sm" style="width:100%;margin-top:8px" data-a="sugadd" data-i="'+i+'" data-b="1">Mexidos com 5 g de manteiga (+'+Math.round(sumItems([mkItem.apply(null,BUTTER)])[0])+' kcal)</button>':'')+'</div>';
   }).join('');
 }
 function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
@@ -1067,9 +1079,9 @@ function askGrams(title,units,cur){
 function foodAction(a,ds){
   if(a==='water'){var ml=+ds.v;editFood(function(d){if(ml)d.w.push(ml);else d.w.pop();});var y=window.scrollY;render();try{window.scrollTo(0,y);}catch(e){}}
   else if(a==='fday'){var x=new Date(parseDay(dayKey()));x.setDate(x.getDate()+(+ds.v));var k=todayStr(x);foodDay=k>=todayStr()?null:k;render();}
-  else if(a==='sugadd'){var g=SUG[+ds.i],m=route.m;editFood(function(d){d.m[m]=d.m[m].concat(sugItems(g));});toast('Adicionado: '+g.n);go('/dieta');}
+  else if(a==='sugadd'){var g=SUG[+ds.i],m=route.m;editFood(function(d){d.m[m]=d.m[m].concat(sugItems(g),ds.b?[mkItem.apply(null,BUTTER)]:[]);});toast('Adicionado: '+g.n);go('/dieta');}
   else if(a==='fpick'){var id=/^\d+$/.test(ds.id)?+ds.id:ds.id,f=foodById(id),m2=route.m;askGrams(f[1],f[6],'100').then(function(n){if(!n)return;editFood(function(d){d.m[m2]=d.m[m2].concat([mkItem(id,n)]);});go('/dieta');});}
-  else if(a==='fgram'){var it=foodOf(dayKey()).m[+ds.m][+ds.j],f2=foodById(it.id);askGrams(it.n.replace(/ \([^)]*(unidade|fatia|colher)[^)]*\)$/,''),f2&&f2[6],fmtKg(it.gr)).then(function(n){if(!n)return;editFood(function(d){var z=d.m[+ds.m][+ds.j];if(n!==z.gr)z.n=z.n.replace(/ \([^)]*(unidade|fatia|colher)[^)]*\)$/,'');z.gr=n;});render();});}
+  else if(a==='fgram'){var it=foodOf(dayKey()).m[+ds.m][+ds.j],f2=foodById(it.id);askGrams(renameFor(it,0),f2&&f2[6],fmtKg(it.gr)).then(function(n){if(!n)return;editFood(function(d){var z=d.m[+ds.m][+ds.j];if(n!==z.gr)z.n=renameFor(z,n);z.gr=n;});render();});}
   else if(a==='fdel'){editFood(function(d){d.m[+ds.m].splice(+ds.j,1);});var y2=window.scrollY;render();try{window.scrollTo(0,y2);}catch(e){}}
   else if(a==='nfsave'){
     var nm=$('#nfN').value.trim(),v=['nfG','nfK','nfP','nfC','nfF'].map(function(i){return num($('#'+i).value);}),wh=$('#nfW').checked;
@@ -1122,7 +1134,7 @@ function viewPerfil(){
    '<button class="btn-acc btn-big" data-a="export">⬇ Exportar backup (arquivo JSON)</button><button class="btn-ghost btn-big" style="margin-top:10px" data-a="copy">Copiar backup (texto)</button><button class="btn-big" style="margin-top:10px" data-a="import">⬆ Importar de arquivo JSON</button><input type="file" id="impFile" accept="application/json,.json,text/plain" style="display:none"><button class="btn-ghost btn-big" style="margin-top:10px" data-a="paste">Importar colando o texto</button>'+
    '<button class="btn-danger btn-big" style="margin-top:10px" data-a="reset">Apagar todos os dados</button></div>';
   h+='<h2>Usar no celular</h2><div class="card"><div class="sub" style="line-height:1.5">Abra este arquivo (<b>index.html</b>) diretamente no <b>Chrome</b> ou <b>Safari</b> — não pela prévia do WhatsApp/Arquivos. Se estiver hospedado em https, use “Adicionar à tela inicial” para instalar como app. Os dados ficam no navegador onde você usa o app.</div></div>';
-  h+='<div class="sub" style="text-align:center;margin:18px 0">GYN Treino · versão 3.1 · funciona offline · sem envio de dados</div>';
+  h+='<div class="sub" style="text-align:center;margin:18px 0">GYN Treino · versão 3.2 · funciona offline · sem envio de dados</div>';
   return h;
 }
 function exportData(){

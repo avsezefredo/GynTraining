@@ -507,8 +507,9 @@ function weeksSinceLight(){
   return Math.max(0,Math.floor((Date.now()-from)/(7*864e5)));
 }
 function sessOnDate(ds){return db.sessions.filter(function(s){return todayStr(new Date(s.ts))===ds;});}
-function totals(w){
-  var ph=phaseFor(Date.now()),mn=0,mx=0,sec=7*60;
+/* duração estimada: aquecimento (7 min), 40 s por série, descanso e troca de aparelho */
+function totals(w,type){
+  var ph=type?{type:type,cut:false}:phaseFor(Date.now()),mn=0,mx=0,sec=7*60;
   w.exs.forEach(function(e){var r=setRange(e,ph),a=(r[0]+r[1])/2;if(!isTime(e)){mn+=r[0];mx+=r[1];}sec+=a*40+a*e.rs+45;});
   return {n:w.exs.length,txt:rangeTxt([mn,mx]),est:Math.round(sec/60)};
 }
@@ -650,7 +651,7 @@ function viewHome(){
   if(sc.k){
     var w=W[sc.k],t=totals(w),dr=db.drafts[sc.k],prog=draftHasData(dr),doneToday=sessOnDate(ds).some(function(s){return s.k===sc.k;});
     h+='<div class="hero"><div class="tag">'+(doneToday?'Concluído hoje ✓':'Hoje · '+sc.l)+'</div><div class="big">'+w.name+'</div><div class="em">'+esc(w.emph)+'</div>'+
-      '<div class="stats"><div><b>'+t.n+'</b>exercícios</div><div><b>'+t.txt+'</b>séries</div><div><b>≈'+t.est+'</b>min</div></div>'+
+      '<div class="stats"><div><b>'+t.n+'</b>exercícios</div><div><b>'+t.txt+'</b>séries</div><div><b>≈'+t.est+'</b>min com aquecimento</div></div>'+(shortWeek()?'<div class="em" style="margin:-6px 0 14px;max-width:100%">Mais curto de propósito nesta fase. No plano completo: ≈'+totals(w,'full').est+' min.</div>':'')+
       '<button class="btn-hero'+(doneToday&&!prog?' sec':'')+'" data-go="'+sc.k+'" id="ctaToday">'+(prog?'Continuar treino':doneToday?'Treinar de novo':'Iniciar treino')+'</button></div>';
   }else{
     var nx0=nextWorkout();
@@ -683,6 +684,7 @@ function weekCard(ws){
   if(ph.type==='full'&&n>=6)h+='<div class="info" style="margin-bottom:0">Já são '+n+' semanas sem semana leve. '+(n>=8?'Faça uma agora.':'Programe uma até a 8ª.')+'</div>';
   return h+'</div>';
 }
+function shortWeek(){return phaseFor(Date.now()).type!=='full';}
 function lastOf(k){var a=sessionsSorted().filter(function(s){return s.k===k;});return a[0]||null;}
 
 /* ================= TREINO (lista + guias) ================= */
@@ -691,7 +693,7 @@ function viewTreino(){
   h+='<h2>Sessões</h2>';
   SCHEDULE.forEach(function(d){
     if(!d.k)return;var w=W[d.k],t=totals(w),l=lastOf(d.k),dr=draftHasData(db.drafts[d.k]);
-    h+='<button class="li" data-go="'+d.k+'"><span class="ic">'+d.s+'</span><span class="sp"><div class="tt">'+w.name+'</div><div class="ss">'+esc(w.emph)+'</div>'+(dr?'<span class="pill bad">em andamento</span>':'')+'<div class="ss">'+t.n+' exercícios · '+t.txt+' séries · ≈'+t.est+' min'+(l?' · última: '+fmtShort(l.ts):'')+'</div></span>'+ICON.right+'</button>';
+    h+='<button class="li" data-go="'+d.k+'"><span class="ic">'+d.s+'</span><span class="sp"><div class="tt">'+w.name+'</div><div class="ss">'+esc(w.emph)+'</div>'+(dr?'<span class="pill bad">em andamento</span>':'')+'<div class="ss">'+t.n+' exercícios · '+t.txt+' séries · ≈'+t.est+' min'+(shortWeek()?' (completo: ≈'+totals(w,'full').est+')':'')+(l?' · última: '+fmtShort(l.ts):'')+'</div></span>'+ICON.right+'</button>';
   });
   h+='<div class="sub" style="margin:6px 2px">Domingo: descanso.</div>';
   h+='<h2>Guias</h2>';

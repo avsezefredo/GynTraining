@@ -355,7 +355,7 @@ function rawWrite(s){
 }
 function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function pad(n){return (n<10?'0':'')+n;}
-function defDB(){return {v:3,sessions:[],drafts:{},body:[],checkins:[],exnotes:{},subs:{},weeks:{},food:{},foods:[],whey:null,goals:Object.assign({},GOALS),settings:{beep:true,vib:true,auto:true,wake:true,name:'Acássio',start:todayStr(),planStart:''},backupAt:null};}
+function defDB(){return {v:3,sessions:[],drafts:{},body:[],checkins:[],exnotes:{},subs:{},weeks:{},vac:{},cardio:[],food:{},foods:[],whey:null,goals:Object.assign({},GOALS),settings:{beep:true,vib:true,auto:true,wake:true,name:'Acássio',start:todayStr(),planStart:''},backupAt:null};}
 function normalize(d){
   var b=defDB();
   if(!d||typeof d!=='object'||Array.isArray(d))return b;
@@ -367,6 +367,8 @@ function normalize(d){
   o.exnotes=(d.exnotes&&typeof d.exnotes==='object')?d.exnotes:{};
   o.subs=(d.subs&&typeof d.subs==='object')?d.subs:{};
   o.weeks=(d.weeks&&typeof d.weeks==='object')?d.weeks:{};
+  o.vac=(d.vac&&typeof d.vac==='object')?d.vac:{};
+  o.cardio=Array.isArray(d.cardio)?d.cardio:[];
   o.food=(d.food&&typeof d.food==='object')?d.food:{};
   o.foods=Array.isArray(d.foods)?d.foods:[];
   o.whey=Array.isArray(d.whey)?d.whey:null;
@@ -683,6 +685,7 @@ function viewHome(){
     h+='<div class="hero rest"><div class="tag">Hoje · '+sc.l+'</div><div class="big">Descanso</div><div class="em">Sono, proteína e hidratação também constroem músculo.'+(nx0?' Próximo treino: '+nx0.sc.l+' · '+W[nx0.sc.k].full+'.':'')+'</div><div style="height:16px"></div><button class="btn-hero sec" data-nav="treino" id="ctaToday">Ver meus treinos</button></div>';
   }
   h+=foodCard();
+  h+=dailyCard(ws);
   h+=weekCard(ws);
   /* próximo treino */
   var nx=nextWorkout();
@@ -862,7 +865,9 @@ function viewSemana(){
       return '<tr><td><b>'+esc(nameOf(x))+'</b>'+(adv?'<br><span class="pill '+ADV[adv.t][1]+'" style="margin-top:4px">'+ADV[adv.t][0]+'</span>':'')+'</td><td>'+doneSets(x).map(function(z){return esc(setTxt(x,z));}).join('<br>')+'</td><td>'+doneSets(x).map(function(z){return esc(z.rir===''||z.rir==null?'–':z.rir);}).join('<br>')+'</td></tr>';
     }).join('')+'</table></div>';
   });
-  if(ss.length)h+='<button class="btn-acc btn-big" data-a="copyweek">Copiar registro da semana</button><div class="sub" style="margin:8px 2px">Cole no chat com o Claude para receber a análise.</div>';
+  var extra=(dailyWeekText(ws)+foodWeekText(ws)).trim();
+  if(extra)h+='<div class="card"><h3>Todo dia</h3><div class="sub" style="white-space:pre-line;margin-top:6px">'+esc(extra)+'</div></div>';
+  if(ss.length||extra)h+='<button class="btn-acc btn-big" data-a="copyweek">Copiar registro da semana</button><div class="sub" style="margin:8px 2px">Cole no chat com o Claude para receber a análise.</div>';
   if(volOff===0){
     var left=SCHEDULE.filter(function(d){return d.k&&!ss.some(function(s){return s.k===d.k;});});
     if(left.length)h+='<h2>Ainda sem registro</h2>';
@@ -879,7 +884,7 @@ function weekText(){
       var dn=doneSets(x),r=dn.map(function(z){return z.rir===''||z.rir==null?'?':z.rir;}),tm=!countsSet(x);
       return '- '+nameOf(x)+': '+dn.map(function(z){return tm?(z.reps||'?')+' s':(z.kg?z.kg+' kg':isBw(nameOf(x))?'peso do corpo':'? kg')+' x '+(z.reps||'?');}).join(', ')+(tm?'':' | sobraram '+r.join(', '))+(x.note?' | nota: '+x.note:'');
     }).join('\n')+(s.notes?'\nObs.: '+s.notes:'');
-  }).join('\n\n')+foodWeekText(ws);
+  }).join('\n\n')+dailyWeekText(ws)+foodWeekText(ws);
 }
 function viewEvo(){
   var h='<select id="exSel" aria-label="Exercício">';
@@ -954,6 +959,44 @@ function viewHist(){
     h+='<button class="btn-danger btn-sm" style="margin-top:10px" data-a="delsess" data-id="'+esc(s.id)+'">Excluir sessão</button></details></div>';
   });
   return h;
+}
+
+/* ================= TODO DIA: VACUUM E CARDIO ================= */
+/* vacuum feito no treino salvo já vale para o dia: a marca manual e o treino contam uma vez só */
+function vacInWorkout(k){return sessOnDate(k).some(function(s){return s.exs.some(function(x){return !countsSet(x)&&x.sets.some(function(z){return z.done;});});});}
+function vacDone(k){return !!db.vac[k]||vacInWorkout(k);}
+function weekDays(ws){return SCHEDULE.map(function(d,i){var t=new Date(ws);t.setDate(t.getDate()+i);return {s:d.s,l:d.l,k:todayStr(t)};});}
+function cardioIn(ws){var ks=weekDays(ws).map(function(d){return d.k;});return db.cardio.filter(function(c){return ks.indexOf(c.date)>=0;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});}
+function cardioTxt(c){return (c.t==='r'?'Corrida':'Caminhada')+' · '+fmtKg(c.min)+' min'+(c.km?' · '+fmtKg(c.km)+' km':'');}
+function dailyCard(ws){
+  var tk=todayStr(),days=weekDays(ws),cs=cardioIn(ws),n=days.filter(function(d){return vacDone(d.k);}).length,min=cs.reduce(function(a,c){return a+c.min;},0),on=vacDone(tk),wk=vacInWorkout(tk);
+  var h='<h2>Todo dia</h2><div class="card"><div class="row"><button class="chk'+(on?' on':'')+'" style="flex:none" role="checkbox" aria-checked="'+on+'" aria-label="Vacuum feito hoje" data-a="vac" data-k="'+tk+'"'+(wk?' disabled':'')+'>✓</button><div class="sp"><b>Vacuum de hoje</b><div class="sub" style="font-size:13px">'+(wk?'Feito no treino':on?'Feito':'Toque quando fizer')+' · '+n+' de 7 dias na semana</div></div></div>';
+  h+='<div class="week" style="margin-top:12px">'+days.map(function(d){var v=vacDone(d.k),w=vacInWorkout(d.k);return '<button class="wd'+(v?' done':'')+(d.k===tk?' today':'')+'" style="min-height:58px;padding:4px 0'+(w?';opacity:1':'')+'" role="checkbox" aria-checked="'+v+'" aria-label="Vacuum, '+d.l+'" data-a="vac" data-k="'+d.k+'"'+(d.k>tk||w?' disabled':'')+'><small>'+d.s+'</small><span class="dot">'+(v?'✓':'')+'</span></button>';}).join('')+'</div>';
+  h+='<div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><div class="sp"><b>Caminhada ou corrida</b><div class="sub" style="font-size:13px">'+(cs.some(function(c){return c.date===tk;})?'Feita hoje':'Nada hoje ainda')+' · '+fmtKg(min)+' min na semana</div></div><button class="btn-acc btn-sm" data-a="cardio">Registrar</button></div>';
+  h+=cs.map(function(c){return '<div class="row" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="sp">'+cardioTxt(c)+'<div class="sub" style="font-size:13px">'+fmtDate(parseDay(c.date))+'</div></div><button class="btn-ghost btn-sm" data-a="cdel" data-id="'+esc(c.id)+'" aria-label="Excluir '+esc(cardioTxt(c))+'">✕</button></div>';}).join('');
+  return h+'</div>';
+}
+function dailyWeekText(ws){
+  var days=weekDays(ws),n=days.filter(function(d){return vacDone(d.k);}).length,cs=cardioIn(ws);
+  return (n?'\n\nVacuum: '+n+' de 7 dias':'')+(cs.length?'\n\nCardio:\n'+cs.map(function(c){return '- '+fmtDate(parseDay(c.date))+': '+cardioTxt(c).replace(/ · /g,', ');}).join('\n'):'');
+}
+function rerender(){var y=window.scrollY;render();try{window.scrollTo(0,y);}catch(e){}}
+function dailyAction(a,ds){
+  if(a==='vac'){if(ds.k>todayStr())return true;if(db.vac[ds.k])delete db.vac[ds.k];else db.vac[ds.k]=true;save();hap(30);rerender();}
+  else if(a==='cdel'){db.cardio=db.cardio.filter(function(c){return c.id!==ds.id;});save();rerender();}
+  else if(a==='cardio'){
+    var lastC=db.cardio[db.cardio.length-1],v={t:lastC?lastC.t:'c',min:'',km:'',date:todayStr()};
+    var pr=modal({title:'Caminhada ou corrida',html:'<label class="l" for="cT">Tipo</label><select id="cT"><option value="c">Caminhada</option><option value="r"'+(v.t==='r'?' selected':'')+'>Corrida</option></select><div class="fld"><div><label class="l" for="cMin">Minutos</label><input class="f" id="cMin" inputmode="numeric" autocomplete="off"></div><div><label class="l" for="cKm">Km (opcional)</label><input class="f" id="cKm" inputmode="decimal" autocomplete="off"></div></div><label class="l" for="cD">Dia</label><input class="f" id="cD" type="date" max="'+v.date+'" value="'+v.date+'">',buttons:[{label:'Salvar',cls:'btn-acc',val:'ok'},{label:'Cancelar',cls:'btn-ghost',val:null}]});
+    [['cT','t'],['cMin','min'],['cKm','km'],['cD','date']].forEach(function(x){var el=$('#'+x[0]);['input','change'].forEach(function(ev){el.addEventListener(ev,function(){v[x[1]]=el.value;});});});
+    pr.then(function(r){
+      if(r!=='ok')return;var min=num(v.min),km=v.km.trim()?num(v.km):null;
+      if(!(min>0&&min<=600)||(v.km.trim()&&!(km>0&&km<=100))){toast('Confira os minutos e a distância.');return;}
+      if(isNaN(parseDay(v.date))||v.date>todayStr()){toast('Data inválida.');return;}
+      var c={id:uid(),date:v.date,t:v.t,min:min};if(km)c.km=km;db.cardio.push(c);save();toast('Registro salvo ✓');rerender();
+    });
+  }
+  else return false;
+  return true;
 }
 
 /* ================= COMIDA E ÁGUA ================= */
@@ -1119,6 +1162,8 @@ function importText(text){
       Object.keys(n.exnotes).forEach(function(x){if(!db.exnotes[x])db.exnotes[x]=n.exnotes[x];});
       Object.keys(n.subs).forEach(function(x){if(!db.subs[x])db.subs[x]=n.subs[x];});
       Object.keys(n.weeks).forEach(function(x){if(!db.weeks[x])db.weeks[x]=n.weeks[x];});
+      Object.keys(n.vac).forEach(function(x){db.vac[x]=true;});
+      n.cardio.forEach(function(c){if(!db.cardio.some(function(y){return y.id===c.id;}))db.cardio.push(c);});
       Object.keys(n.food).forEach(function(x){if(!db.food[x])db.food[x]=n.food[x];});
       n.foods.forEach(function(f){if(!db.foods.some(function(y){return y[0]===f[0];}))db.foods.push(f);});if(!db.whey)db.whey=n.whey;
       if(!db.settings.planStart&&n.settings.planStart)db.settings.planStart=n.settings.planStart;
@@ -1140,7 +1185,7 @@ document.addEventListener('click',function(ev){
   if(ds.vol){volOff=Math.min(0,volOff+(+ds.vol));render();return;}
   if(ds.tog){db.settings[ds.tog]=!db.settings[ds.tog];save();if(ds.tog==='beep'&&db.settings.beep){audio();beep();}if(ds.tog==='wake'&&!db.settings.wake)unwake();render();return;}
   var a=ds.a;if(!a)return;
-  if(foodAction(a,ds))return;
+  if(foodAction(a,ds)||dailyAction(a,ds))return;
   var k=route.arg;
   if(a==='back'){if(navCount>0&&history.length>1){navCount--;history.back();}else go(route.name==='checkin'?'/prog':route.name==='dieta'?'/dieta':'/treino');}
   else if(a==='r-skip')stopRest();

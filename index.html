@@ -202,6 +202,7 @@ label.l{display:block;font-size:12px;font-weight:800;color:var(--mut);text-trans
 <noscript><div class="boot">O GYN Treino precisa de JavaScript. Ative o JavaScript ou abra este arquivo no Chrome/Safari/Firefox.</div></noscript>
 <div id="restHost"></div>
 <nav class="nav" id="nav" aria-label="Navegação principal"></nav>
+<script src="alimentos.js"></script>
 <script>
 (function(){
 'use strict';
@@ -310,6 +311,33 @@ var EXMAP={};Object.keys(W).forEach(function(k){W[k].full=W[k].solo?W[k].name:W[
 var WARMUP=['5–8 min de aquecimento geral leve (bike, esteira ou elíptico) até suar levemente.','Séries preparatórias progressivas no primeiro exercício composto (ex.: 50% → 70% → 85% da carga de trabalho, poucas repetições).','Séries de aquecimento NÃO contam como séries efetivas — não marque no app.','Nos demais exercícios, 1 série leve costuma bastar. Evite cansar o músculo antes das séries efetivas.'];
 var RECOV=['Se as cargas caírem por 2 treinos seguidos, ou se a dor não passar entre as sessões, corte 1 série por exercício naquela semana.','Faça uma semana leve a cada 6–8 semanas. No app ela usa 2 séries por exercício com 3–4 reps sobrando.','Os dois ajustes ficam na tela Início, em “Ajuste desta semana”.'];
 
+/* ================= NUTRIÇÃO: SUGESTÕES =================
+   Cada item é [id do alimento em alimentos.js, gramas, rótulo]. Calorias e macros são calculados da tabela, nunca digitados aqui.
+   tipo: cafe · prato (almoço e jantar) · lanche. Sem arroz e sem feijão, a pedido. */
+var MEALS=[{n:'Café da manhã',t:'cafe'},{n:'Almoço',t:'prato'},{n:'Lanche',t:'lanche'},{n:'Jantar',t:'prato'}];
+var SUG=[
+ {t:'cafe',n:'Ovos com aveia e banana',it:[[488,135,'Ovo cozido (3 unidades)'],[486,60,'Clara cozida'],[7,40,'Aveia'],[182,75,'Banana (1 unidade)']]},
+ {t:'cafe',n:'Ovos, queijo minas e mamão',it:[[488,135,'Ovo cozido (3 unidades)'],[461,30,'Queijo minas frescal'],[225,170,'Mamão (1 fatia)'],[7,20,'Aveia']]},
+ {t:'cafe',n:'Iogurte com whey, aveia e morango',it:[[449,200,'Iogurte natural desnatado'],['whey',30,'Whey'],[7,40,'Aveia'],[239,150,'Morango'],[589,10,'Castanha-do-pará']]},
+ {t:'cafe',n:'Pão integral com ovos e queijo',it:[[52,50,'Pão integral (2 fatias)'],[488,90,'Ovo cozido (2 unidades)'],[486,60,'Clara cozida'],[461,30,'Queijo minas frescal'],[225,170,'Mamão (1 fatia)']]},
+ {t:'cafe',n:'Ovos com bacon e pão integral',tag:'até 2x por semana',it:[[488,90,'Ovo cozido (2 unidades)'],[486,60,'Clara cozida'],[445,15,'Bacon (toucinho frito)'],[52,50,'Pão integral (2 fatias)'],[225,170,'Mamão (1 fatia)']]},
+ {t:'prato',n:'Frango com batata-doce',it:[[410,180,'Peito de frango grelhado'],[88,300,'Batata-doce cozida'],[78,50,'Alface'],[157,100,'Tomate'],[260,8,'Azeite (1 colher de sopa)']]},
+ {t:'prato',n:'Patinho com batata e brócolis',it:[[377,150,'Patinho grelhado'],[91,300,'Batata cozida'],[100,100,'Brócolis cozido'],[260,8,'Azeite (1 colher de sopa)']]},
+ {t:'prato',n:'Merluza com batata e cenoura',it:[[301,220,'Merluza assada'],[91,300,'Batata cozida'],[109,100,'Cenoura cozida'],[260,12,'Azeite']]},
+ {t:'prato',n:'Sardinha assada com mandioca',it:[[318,150,'Sardinha assada'],[129,180,'Mandioca cozida'],[78,50,'Alface'],[157,100,'Tomate'],[260,8,'Azeite (1 colher de sopa)']]},
+ {t:'prato',n:'Salada de atum com batata e ovo',it:[[277,150,'Atum em óleo, escorrido'],[91,300,'Batata cozida'],[488,45,'Ovo cozido (1 unidade)'],[78,50,'Alface'],[157,100,'Tomate']]},
+ {t:'prato',n:'Lombo suíno com abóbora e couve',it:[[432,160,'Lombo suíno assado'],[64,300,'Abóbora cabotiá cozida'],[116,80,'Couve refogada']]},
+ {t:'prato',n:'Sobrecoxa com cará e brócolis',it:[[413,150,'Sobrecoxa sem pele assada'],[102,200,'Cará cozido'],[100,100,'Brócolis cozido']]},
+ {t:'prato',n:'Salmão com batata e brócolis',it:[[317,160,'Salmão grelhado'],[91,250,'Batata cozida'],[100,100,'Brócolis cozido']]},
+ {t:'prato',n:'Maminha com mandioca e salada',it:[[368,180,'Maminha grelhada'],[129,180,'Mandioca cozida'],[152,40,'Rúcula'],[157,100,'Tomate'],[260,8,'Azeite (1 colher de sopa)']]},
+ {t:'lanche',n:'Whey, maçã e queijo minas',it:[['whey',30,'Whey'],[222,150,'Maçã (1 unidade)'],[461,40,'Queijo minas frescal']]},
+ {t:'lanche',n:'Iogurte com whey e banana',it:[[449,200,'Iogurte natural desnatado'],['whey',30,'Whey'],[182,75,'Banana (1 unidade)'],[589,10,'Castanha-do-pará']]},
+ {t:'lanche',n:'Sanduíche de atum',it:[[52,50,'Pão integral (2 fatias)'],[277,100,'Atum em óleo, escorrido'],[157,80,'Tomate']]},
+ {t:'lanche',n:'Ovos, maçã e castanha',it:[[488,90,'Ovo cozido (2 unidades)'],[486,100,'Clara cozida'],[222,150,'Maçã (1 unidade)'],[589,10,'Castanha-do-pará']]},
+ {t:'lanche',n:'Sardinha em lata com ovo e pão',it:[[319,60,'Sardinha em óleo'],[486,100,'Clara cozida'],[52,25,'Pão integral (1 fatia)'],[157,80,'Tomate']]}
+];
+var GOALS={kcal:2000,p:155,c:190,g:65,agua:2500,aguaMax:3000};
+
 /* ================= ARMAZENAMENTO (localStorage → window.name → memória) ================= */
 var KEY='gyn_treino_v1', KEY_OLD='gyn_treino_v1_antes_v3', mode='local', PFX='GYNDB:';
 function probe(){
@@ -327,7 +355,7 @@ function rawWrite(s){
 }
 function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function pad(n){return (n<10?'0':'')+n;}
-function defDB(){return {v:3,sessions:[],drafts:{},body:[],checkins:[],exnotes:{},subs:{},weeks:{},settings:{beep:true,vib:true,auto:true,wake:true,name:'Acássio',start:todayStr(),planStart:''},backupAt:null};}
+function defDB(){return {v:3,sessions:[],drafts:{},body:[],checkins:[],exnotes:{},subs:{},weeks:{},vac:{},cardio:[],food:{},foods:[],whey:null,goals:Object.assign({},GOALS),settings:{beep:true,vib:true,auto:true,wake:true,name:'Acássio',start:todayStr(),planStart:''},backupAt:null};}
 function normalize(d){
   var b=defDB();
   if(!d||typeof d!=='object'||Array.isArray(d))return b;
@@ -339,6 +367,12 @@ function normalize(d){
   o.exnotes=(d.exnotes&&typeof d.exnotes==='object')?d.exnotes:{};
   o.subs=(d.subs&&typeof d.subs==='object')?d.subs:{};
   o.weeks=(d.weeks&&typeof d.weeks==='object')?d.weeks:{};
+  o.vac=(d.vac&&typeof d.vac==='object')?d.vac:{};
+  o.cardio=Array.isArray(d.cardio)?d.cardio:[];
+  o.food=(d.food&&typeof d.food==='object')?d.food:{};
+  o.foods=Array.isArray(d.foods)?d.foods:[];
+  o.whey=Array.isArray(d.whey)?d.whey:null;
+  o.goals=Object.assign({},GOALS,(d.goals&&typeof d.goals==='object')?d.goals:{});
   o.settings=Object.assign({},b.settings,(d.settings&&typeof d.settings==='object')?d.settings:{});
   o.backupAt=d.backupAt||null;
   return o;
@@ -561,6 +595,7 @@ function parseHash(){
   if(h[0]==='dia'&&h[1]&&W[h[1]])route={name:'dia',arg:h[1]};
   else if(h[0]==='treino')route={name:'treino',arg:null};
   else if(h[0]==='prog')route={name:'prog',arg:null};
+  else if(h[0]==='dieta')route=(h[1]==='sug'||h[1]==='add'||h[1]==='novo')&&MEALS[+h[2]]?{name:'dieta',arg:h[1],m:+h[2]}:{name:'dieta',arg:null};
   else if(h[0]==='checkin')route={name:'checkin',arg:null};
   else if(h[0]==='perfil')route={name:'perfil',arg:null};
   else route={name:'home',arg:null};
@@ -571,6 +606,7 @@ window.addEventListener('hashchange',function(){navCount++;parseHash();if(route.
 var ICON={
  home:'<svg viewBox="0 0 24 24"><path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10"/></svg>',
  treino:'<svg viewBox="0 0 24 24"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/></svg>',
+ dieta:'<svg viewBox="0 0 24 24"><path d="M7 3v7a2.5 2.5 0 0 1-5 0V3M4.5 3v18M17 21v-7h-3V8c0-3 1.500-5 4-5v18"/></svg>',
  prog:'<svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>',
  perfil:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
  chev:'<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
@@ -579,7 +615,7 @@ var ICON={
  flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.5.3 1.4 1 2 1.8 2C10.5 7 11 4.5 12 2z"/></svg>'
 };
 function renderNav(){
-  var items=[['home','#/','Início'],['treino','#/treino','Treino'],['prog','#/prog','Progresso'],['perfil','#/perfil','Perfil']];
+  var items=[['home','#/','Início'],['treino','#/treino','Treino'],['dieta','#/dieta','Comida'],['prog','#/prog','Progresso'],['perfil','#/perfil','Perfil']];
   var cur=route.name==='dia'?'treino':route.name==='checkin'?'prog':route.name;
   $('#nav').innerHTML='<div>'+items.map(function(i){return '<a href="'+i[1]+'" class="'+(cur===i[0]?'on':'')+'"'+(cur===i[0]?' aria-current="page"':'')+'>'+ICON[i[0]]+i[2]+'</a>';}).join('')+'</div>';
 }
@@ -597,6 +633,7 @@ function render(fresh){
     if(route.name==='home')h=viewHome();
     else if(route.name==='treino')h=viewTreino();
     else if(route.name==='dia')h=viewDia(route.arg);
+    else if(route.name==='dieta')h=viewDieta();
     else if(route.name==='prog')h=viewProg();
     else if(route.name==='checkin')h=viewCheckin();
     else h=viewPerfil();
@@ -604,7 +641,7 @@ function render(fresh){
   a.innerHTML=h;
   if(fresh){a.style.animation='none';void a.offsetWidth;a.style.animation='';}else{a.style.animation='none';}
   if(route.name==='dia'){var d=db.drafts[route.arg];if(d&&d.startedAt)wake();}
-  var titles={home:'Início',treino:'Treino',dia:route.arg&&W[route.arg]?W[route.arg].full:'Treino',prog:'Progresso',checkin:'Check-in',perfil:'Perfil'};
+  var titles={home:'Início',treino:'Treino',dia:route.arg&&W[route.arg]?W[route.arg].full:'Treino',dieta:'Comida',prog:'Progresso',checkin:'Check-in',perfil:'Perfil'};
   document.title='GYN Treino · '+titles[route.name];
   tick();
 }
@@ -647,6 +684,8 @@ function viewHome(){
     var nx0=nextWorkout();
     h+='<div class="hero rest"><div class="tag">Hoje · '+sc.l+'</div><div class="big">Descanso</div><div class="em">Sono, proteína e hidratação também constroem músculo.'+(nx0?' Próximo treino: '+nx0.sc.l+' · '+W[nx0.sc.k].full+'.':'')+'</div><div style="height:16px"></div><button class="btn-hero sec" data-nav="treino" id="ctaToday">Ver meus treinos</button></div>';
   }
+  h+=foodCard();
+  h+=dailyCard(ws);
   h+=weekCard(ws);
   /* próximo treino */
   var nx=nextWorkout();
@@ -826,7 +865,9 @@ function viewSemana(){
       return '<tr><td><b>'+esc(nameOf(x))+'</b>'+(adv?'<br><span class="pill '+ADV[adv.t][1]+'" style="margin-top:4px">'+ADV[adv.t][0]+'</span>':'')+'</td><td>'+doneSets(x).map(function(z){return esc(setTxt(x,z));}).join('<br>')+'</td><td>'+doneSets(x).map(function(z){return esc(z.rir===''||z.rir==null?'–':z.rir);}).join('<br>')+'</td></tr>';
     }).join('')+'</table></div>';
   });
-  if(ss.length)h+='<button class="btn-acc btn-big" data-a="copyweek">Copiar registro da semana</button><div class="sub" style="margin:8px 2px">Cole no chat com o Claude para receber a análise.</div>';
+  var extra=(dailyWeekText(ws)+foodWeekText(ws)).trim();
+  if(extra)h+='<div class="card"><h3>Todo dia</h3><div class="sub" style="white-space:pre-line;margin-top:6px">'+esc(extra)+'</div></div>';
+  if(ss.length||extra)h+='<button class="btn-acc btn-big" data-a="copyweek">Copiar registro da semana</button><div class="sub" style="margin:8px 2px">Cole no chat com o Claude para receber a análise.</div>';
   if(volOff===0){
     var left=SCHEDULE.filter(function(d){return d.k&&!ss.some(function(s){return s.k===d.k;});});
     if(left.length)h+='<h2>Ainda sem registro</h2>';
@@ -843,7 +884,7 @@ function weekText(){
       var dn=doneSets(x),r=dn.map(function(z){return z.rir===''||z.rir==null?'?':z.rir;}),tm=!countsSet(x);
       return '- '+nameOf(x)+': '+dn.map(function(z){return tm?(z.reps||'?')+' s':(z.kg?z.kg+' kg':isBw(nameOf(x))?'peso do corpo':'? kg')+' x '+(z.reps||'?');}).join(', ')+(tm?'':' | sobraram '+r.join(', '))+(x.note?' | nota: '+x.note:'');
     }).join('\n')+(s.notes?'\nObs.: '+s.notes:'');
-  }).join('\n\n');
+  }).join('\n\n')+dailyWeekText(ws)+foodWeekText(ws);
 }
 function viewEvo(){
   var h='<select id="exSel" aria-label="Exercício">';
@@ -920,6 +961,140 @@ function viewHist(){
   return h;
 }
 
+/* ================= TODO DIA: VACUUM E CARDIO ================= */
+/* vacuum feito no treino salvo já vale para o dia: a marca manual e o treino contam uma vez só */
+function vacInWorkout(k){return sessOnDate(k).some(function(s){return s.exs.some(function(x){return !countsSet(x)&&x.sets.some(function(z){return z.done;});});});}
+function vacDone(k){return !!db.vac[k]||vacInWorkout(k);}
+function weekDays(ws){return SCHEDULE.map(function(d,i){var t=new Date(ws);t.setDate(t.getDate()+i);return {s:d.s,l:d.l,k:todayStr(t)};});}
+function cardioIn(ws){var ks=weekDays(ws).map(function(d){return d.k;});return db.cardio.filter(function(c){return ks.indexOf(c.date)>=0;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});}
+function cardioTxt(c){return (c.t==='r'?'Corrida':'Caminhada')+' · '+fmtKg(c.min)+' min'+(c.km?' · '+fmtKg(c.km)+' km':'');}
+function dailyCard(ws){
+  var tk=todayStr(),days=weekDays(ws),cs=cardioIn(ws),n=days.filter(function(d){return vacDone(d.k);}).length,min=cs.reduce(function(a,c){return a+c.min;},0),on=vacDone(tk),wk=vacInWorkout(tk);
+  var h='<h2>Todo dia</h2><div class="card"><div class="row"><button class="chk'+(on?' on':'')+'" style="flex:none" role="checkbox" aria-checked="'+on+'" aria-label="Vacuum feito hoje" data-a="vac" data-k="'+tk+'"'+(wk?' disabled':'')+'>✓</button><div class="sp"><b>Vacuum de hoje</b><div class="sub" style="font-size:13px">'+(wk?'Feito no treino':on?'Feito':'Toque quando fizer')+' · '+n+' de 7 dias na semana</div></div></div>';
+  h+='<div class="week" style="margin-top:12px">'+days.map(function(d){var v=vacDone(d.k),w=vacInWorkout(d.k);return '<button class="wd'+(v?' done':'')+(d.k===tk?' today':'')+'" style="min-height:58px;padding:4px 0'+(w?';opacity:1':'')+'" role="checkbox" aria-checked="'+v+'" aria-label="Vacuum, '+d.l+'" data-a="vac" data-k="'+d.k+'"'+(d.k>tk||w?' disabled':'')+'><small>'+d.s+'</small><span class="dot">'+(v?'✓':'')+'</span></button>';}).join('')+'</div>';
+  h+='<div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><div class="sp"><b>Caminhada ou corrida</b><div class="sub" style="font-size:13px">'+(cs.some(function(c){return c.date===tk;})?'Feita hoje':'Nada hoje ainda')+' · '+fmtKg(min)+' min na semana</div></div><button class="btn-acc btn-sm" data-a="cardio">Registrar</button></div>';
+  h+=cs.map(function(c){return '<div class="row" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="sp">'+cardioTxt(c)+'<div class="sub" style="font-size:13px">'+fmtDate(parseDay(c.date))+'</div></div><button class="btn-ghost btn-sm" data-a="cdel" data-id="'+esc(c.id)+'" aria-label="Excluir '+esc(cardioTxt(c))+'">✕</button></div>';}).join('');
+  return h+'</div>';
+}
+function dailyWeekText(ws){
+  var days=weekDays(ws),n=days.filter(function(d){return vacDone(d.k);}).length,cs=cardioIn(ws);
+  return (n?'\n\nVacuum: '+n+' de 7 dias':'')+(cs.length?'\n\nCardio:\n'+cs.map(function(c){return '- '+fmtDate(parseDay(c.date))+': '+cardioTxt(c).replace(/ · /g,', ');}).join('\n'):'');
+}
+function rerender(){var y=window.scrollY;render();try{window.scrollTo(0,y);}catch(e){}}
+function dailyAction(a,ds){
+  if(a==='vac'){if(ds.k>todayStr())return true;if(db.vac[ds.k])delete db.vac[ds.k];else db.vac[ds.k]=true;save();hap(30);rerender();}
+  else if(a==='cdel'){db.cardio=db.cardio.filter(function(c){return c.id!==ds.id;});save();rerender();}
+  else if(a==='cardio'){
+    var lastC=db.cardio[db.cardio.length-1],v={t:lastC?lastC.t:'c',min:'',km:'',date:todayStr()};
+    var pr=modal({title:'Caminhada ou corrida',html:'<label class="l" for="cT">Tipo</label><select id="cT"><option value="c">Caminhada</option><option value="r"'+(v.t==='r'?' selected':'')+'>Corrida</option></select><div class="fld"><div><label class="l" for="cMin">Minutos</label><input class="f" id="cMin" inputmode="numeric" autocomplete="off"></div><div><label class="l" for="cKm">Km (opcional)</label><input class="f" id="cKm" inputmode="decimal" autocomplete="off"></div></div><label class="l" for="cD">Dia</label><input class="f" id="cD" type="date" max="'+v.date+'" value="'+v.date+'">',buttons:[{label:'Salvar',cls:'btn-acc',val:'ok'},{label:'Cancelar',cls:'btn-ghost',val:null}]});
+    [['cT','t'],['cMin','min'],['cKm','km'],['cD','date']].forEach(function(x){var el=$('#'+x[0]);['input','change'].forEach(function(ev){el.addEventListener(ev,function(){v[x[1]]=el.value;});});});
+    pr.then(function(r){
+      if(r!=='ok')return;var min=num(v.min),km=v.km.trim()?num(v.km):null;
+      if(!(min>0&&min<=600)||(v.km.trim()&&!(km>0&&km<=100))){toast('Confira os minutos e a distância.');return;}
+      if(isNaN(parseDay(v.date))||v.date>todayStr()){toast('Data inválida.');return;}
+      var c={id:uid(),date:v.date,t:v.t,min:min};if(km)c.km=km;db.cardio.push(c);save();toast('Registro salvo ✓');rerender();
+    });
+  }
+  else return false;
+  return true;
+}
+
+/* ================= COMIDA E ÁGUA ================= */
+var foodDay=null; // null = hoje
+function dayKey(){return foodDay||todayStr();}
+function foodOf(k){var d=db.food[k]||{};return {m:MEALS.map(function(_,i){return (d.m&&d.m[i])||[];}),w:d.w||[]};}
+function editFood(fn){var k=dayKey(),d=foodOf(k);fn(d);if(d.w.length||d.m.some(function(a){return a.length;}))db.food[k]=d;else delete db.food[k];save();}
+function allFoods(){return db.foods.concat(window.GYN_ALIMENTOS||[]);}
+function foodById(id){
+  var f=allFoods().filter(function(x){return x[0]===id;})[0];
+  return f&&id==='whey'&&db.whey?['whey','Whey protein (seu rótulo)'].concat(db.whey):f;
+}
+/* item guardado com os valores por 100 g, para o histórico não mudar se a tabela mudar */
+function mkItem(id,gr,name){var f=foodById(id);return {id:id,n:name||f[1],gr:gr,v:f.slice(2,6)};}
+function sumItems(a){return a.reduce(function(t,x){return t.map(function(q,i){return q+x.v[i]*x.gr/100;});},[0,0,0,0]);}
+function dayTotals(k){var d=foodOf(k);return {t:sumItems([].concat.apply([],d.m)),w:d.w.reduce(function(a,b){return a+b;},0)};}
+function sugItems(g){return g.it.map(function(x){return mkItem(x[0],x[1],x[2]);});}
+function macroTxt(t){return '<b>'+Math.round(t[0])+' kcal</b> · P '+Math.round(t[1])+' · C '+Math.round(t[2])+' · G '+Math.round(t[3])+' g';}
+function fmtL(ml){return (ml/1000).toFixed(2).replace(/0$/,'').replace('.',',')+' L';}
+function waterGoal(){return fmtL(db.goals.agua)+(db.goals.aguaMax>db.goals.agua?' a '+fmtL(db.goals.aguaMax):'');}
+function goalRow(l,v,g,u,over){return '<div style="margin:10px 0"><div class="row" style="font-size:14px"><span class="sp">'+l+'</span><span><b>'+Math.round(v)+'</b> / '+g+' '+u+'</span></div><div class="bar" style="margin-top:4px"><i style="width:'+Math.min(100,g?v/g*100:0)+'%;background:'+(over&&v>g?'var(--bad)':'var(--acc)')+'"></i></div></div>';}
+function waterBtns(){return '<div class="row" style="margin-top:10px">'+[200,300,500].map(function(n){return '<button class="btn-sm sp" style="padding:0" data-a="water" data-v="'+n+'">+'+n+' ml</button>';}).join('')+'<button class="btn-ghost btn-sm" data-a="water" data-v="0" aria-label="Desfazer último copo">↩</button></div>';}
+function foodCard(){
+  foodDay=null;var r=dayTotals(todayStr()),g=db.goals;
+  return '<h2>Comida e água hoje</h2><div class="card">'+goalRow('Calorias',r.t[0],g.kcal,'kcal',true)+goalRow('Proteína',r.t[1],g.p,'g')+'<div class="row" style="font-size:14px"><span class="sp">Água</span><span><b>'+fmtL(r.w)+'</b> / '+waterGoal()+'</span></div>'+waterBtns()+'<button class="btn-acc btn-sm" style="margin-top:10px;width:100%" data-nav="dieta">Escolher refeições</button></div>';
+}
+function viewDieta(){
+  if(!window.GYN_ALIMENTOS)return '<div class="warnbox">A tabela de alimentos não carregou. Conecte-se à internet e abra o app de novo.</div>';
+  if(route.arg==='sug')return viewSug();
+  if(route.arg==='add')return viewAdd();
+  if(route.arg==='novo')return viewNovo();
+  var k=dayKey(),d=foodOf(k),r=dayTotals(k),g=db.goals,left=g.kcal-r.t[0],isT=k===todayStr();
+  var h='<h1>Comida</h1>'+memWarn()+'<div class="row" style="margin:6px 0"><button class="btn-ghost back" data-a="fday" data-v="-1" aria-label="Dia anterior">'+ICON.back+'</button><div class="sp" style="text-align:center;font-weight:800">'+(isT?'Hoje':fmtDate(parseDay(k)))+'</div><button class="btn-ghost back" data-a="fday" data-v="1"'+(isT?' disabled':'')+' aria-label="Próximo dia"><span style="display:inline-block;transform:scaleX(-1)">'+ICON.back+'</span></button></div>';
+  h+='<div class="card"><div class="row"><b class="sp" style="font-size:20px" id="kcalLeft">'+(left>=0?'Restam '+Math.round(left):'Passou '+Math.round(-left))+' kcal</b><button class="btn-ghost btn-sm" data-a="goals">Metas</button></div>'+goalRow('Calorias',r.t[0],g.kcal,'kcal',true)+goalRow('Proteína',r.t[1],g.p,'g')+goalRow('Carboidrato',r.t[2],g.c,'g')+goalRow('Gordura',r.t[3],g.g,'g',true)+'</div>';
+  h+='<div class="card"><div class="row"><h3 class="sp">Água</h3><span id="waterTot"><b>'+fmtL(r.w)+'</b> / '+waterGoal()+'</span></div>'+waterBtns()+'</div>';
+  MEALS.forEach(function(m,i){
+    var it=d.m[i];
+    h+='<div class="card" data-meal="'+i+'"><div class="row"><h3 class="sp">'+m.n+'</h3></div>'+(it.length?'<div class="sub">'+macroTxt(sumItems(it))+'</div>':'');
+    h+=it.map(function(x,j){return '<div class="row" style="border-bottom:1px solid var(--line)"><button class="sp" style="background:none;text-align:left;padding:8px 0;font-weight:500" data-a="fgram" data-m="'+i+'" data-j="'+j+'">'+esc(x.n)+'<div class="sub" style="font-size:13px">'+fmtKg(x.gr)+' g · '+Math.round(x.v[0]*x.gr/100)+' kcal · P '+Math.round(x.v[1]*x.gr/100)+' g</div></button><button class="btn-ghost btn-sm" data-a="fdel" data-m="'+i+'" data-j="'+j+'" aria-label="Remover '+esc(x.n)+'">✕</button></div>';}).join('');
+    h+='<div class="row" style="margin-top:10px"><button class="btn-acc btn-sm sp" data-nav="dieta/sug/'+i+'">Ver sugestões</button><button class="btn-sm sp" data-nav="dieta/add/'+i+'">Buscar alimento</button></div></div>';
+  });
+  h+='<div class="sub" style="font-size:12.5px;margin:8px 2px">Metas são estimativas por fórmula, para ajustar pela média do seu peso. Alimentos: tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011). Medidas caseiras: IBGE, POF 2008-2009. Whey: média do USDA, até você informar o seu rótulo.</div>';
+  return h;
+}
+function subTop(t){return '<div class="top"><button class="back btn-ghost" data-nav="dieta" aria-label="Voltar">'+ICON.back+'</button><h1>'+t+'</h1></div>';}
+function viewSug(){
+  var m=MEALS[route.m],left=db.goals.kcal-dayTotals(dayKey()).t[0];
+  return subTop(m.n)+'<div class="sub">Pesos com a comida já pronta. Depois de adicionar, toque no alimento para mudar os gramas.</div>'+SUG.map(function(g,i){
+    if(g.t!==m.t)return '';var it=sugItems(g),t=sumItems(it);
+    return '<div class="card" data-sug="'+i+'"><h3>'+esc(g.n)+'</h3>'+(g.tag?'<span class="pill">'+esc(g.tag)+'</span> ':'')+(t[0]>left?'<span class="pill bad">passa da meta de hoje</span>':'')+'<div style="margin:6px 0;font-size:14.5px">'+macroTxt(t)+'</div><div class="sub">'+it.map(function(x){return esc(x.n)+' '+x.gr+' g';}).join(' · ')+'</div><button class="btn-acc btn-sm" style="width:100%;margin-top:10px" data-a="sugadd" data-i="'+i+'">Adicionar</button></div>';
+  }).join('');
+}
+function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function foodResults(q){
+  var w=plain(q).split(/\s+/).filter(Boolean),a=allFoods();
+  a=w.length?a.filter(function(f){var n=plain(f[1]);return w.every(function(x){return n.indexOf(x)>=0;});}):db.foods.concat(a.filter(function(f){return f[0]==='whey';}));
+  if(!a.length)return '<div class="empty">'+(w.length?'Nada encontrado. Cadastre pelo rótulo.':'Digite o nome do alimento.')+'</div>';
+  return a.slice(0,40).map(function(f){f=foodById(f[0]);return '<button class="li" style="min-height:56px;padding:10px 14px" data-a="fpick" data-id="'+esc(f[0])+'"><span class="sp"><div style="font-weight:700">'+esc(f[1])+'</div><div class="ss">100 g: '+Math.round(f[2])+' kcal · P '+fmtKg(f[3])+' · C '+fmtKg(f[4])+' · G '+fmtKg(f[5])+'</div></span></button>';}).join('')+(a.length>40?'<div class="sub">Mostrando 40 de '+a.length+'. Digite mais para filtrar.</div>':'');
+}
+function viewAdd(){return subTop('Buscar alimento')+'<input class="f" id="fq" type="search" autocomplete="off" placeholder="ex.: frango grelhado" aria-label="Buscar alimento"><button class="btn-ghost btn-sm" style="width:100%;margin:10px 0" data-nav="dieta/novo/'+route.m+'">Cadastrar pelo rótulo</button><div id="fres">'+foodResults('')+'</div>';}
+function viewNovo(){
+  return subTop('Cadastrar alimento')+'<div class="card"><label class="l" for="nfN" style="margin-top:0">Nome</label><input class="f" id="nfN" maxlength="50" placeholder="ex.: Iogurte da marca X"><div class="fld">'+[['nfG','Porção do rótulo (g)'],['nfK','Calorias (kcal)'],['nfP','Proteína (g)'],['nfC','Carboidrato (g)'],['nfF','Gordura (g)']].map(function(x){return '<div><label class="l" for="'+x[0]+'">'+x[1]+'</label><input class="f" id="'+x[0]+'" type="text" inputmode="decimal"></div>';}).join('')+'</div><div class="row" style="margin-top:12px"><span class="sp">Este é o meu whey (vale também nas sugestões)</span><input type="checkbox" id="nfW" style="width:26px;height:26px"></div><button class="btn-acc btn-big" style="margin-top:14px" data-a="nfsave">Salvar alimento</button></div>';
+}
+function askGrams(title,units,cur){
+  var o={title:title,html:'Quantos gramas?'+(units&&units.length?'<br>'+units.map(function(u){return '1 '+esc(u[0])+' = '+fmtKg(u[1])+' g';}).join(' · '):''),input:{placeholder:'gramas',value:cur},buttons:[{label:'Salvar',cls:'btn-acc',val:'ok'},{label:'Cancelar',cls:'btn-ghost',val:null}]};
+  return modal(o).then(function(v){if(v!=='ok')return null;var n=num(o.text);if(n===null||n<=0||n>3000){toast('Quantidade inválida.');return null;}return n;});
+}
+function foodAction(a,ds){
+  if(a==='water'){var ml=+ds.v;editFood(function(d){if(ml)d.w.push(ml);else d.w.pop();});var y=window.scrollY;render();try{window.scrollTo(0,y);}catch(e){}}
+  else if(a==='fday'){var x=new Date(parseDay(dayKey()));x.setDate(x.getDate()+(+ds.v));var k=todayStr(x);foodDay=k>=todayStr()?null:k;render();}
+  else if(a==='sugadd'){var g=SUG[+ds.i],m=route.m;editFood(function(d){d.m[m]=d.m[m].concat(sugItems(g));});toast('Adicionado: '+g.n);go('/dieta');}
+  else if(a==='fpick'){var id=/^\d+$/.test(ds.id)?+ds.id:ds.id,f=foodById(id),m2=route.m;askGrams(f[1],f[6],'100').then(function(n){if(!n)return;editFood(function(d){d.m[m2]=d.m[m2].concat([mkItem(id,n)]);});go('/dieta');});}
+  else if(a==='fgram'){var it=foodOf(dayKey()).m[+ds.m][+ds.j],f2=foodById(it.id);askGrams(it.n.replace(/ \([^)]*(unidade|fatia|colher)[^)]*\)$/,''),f2&&f2[6],fmtKg(it.gr)).then(function(n){if(!n)return;editFood(function(d){var z=d.m[+ds.m][+ds.j];if(n!==z.gr)z.n=z.n.replace(/ \([^)]*(unidade|fatia|colher)[^)]*\)$/,'');z.gr=n;});render();});}
+  else if(a==='fdel'){editFood(function(d){d.m[+ds.m].splice(+ds.j,1);});var y2=window.scrollY;render();try{window.scrollTo(0,y2);}catch(e){}}
+  else if(a==='nfsave'){
+    var nm=$('#nfN').value.trim(),v=['nfG','nfK','nfP','nfC','nfF'].map(function(i){return num($('#'+i).value);}),wh=$('#nfW').checked;
+    if((!nm&&!wh)||v.some(function(n){return n===null||n<0;})||!v[0]){toast('Preencha todos os campos do rótulo.');return;}
+    if(v[2]+v[3]+v[4]>v[0]*1.02){toast('Os macros somam mais que a porção. Confira o rótulo.');return;}
+    var per=v.slice(1).map(function(n){return Math.round(n/v[0]*1000)/10;});
+    if(wh)db.whey=per;else db.foods.push(['c'+uid(),nm].concat(per));
+    save();toast('Alimento salvo ✓');go('/dieta/add/'+route.m);
+  }
+  else if(a==='goals'){
+    var g2=db.goals,F=[['kcal','Calorias (kcal)'],['p','Proteína (g)'],['c','Carboidrato (g)'],['g','Gordura (g)'],['agua','Água mínima (ml)'],['aguaMax','Água máxima (ml)']],vals={};
+    var pr=modal({title:'Metas por dia',html:'<div class="fld">'+F.map(function(x){return '<div><label class="l" for="g_'+x[0]+'">'+x[1]+'</label><input class="f" inputmode="numeric" id="g_'+x[0]+'" value="'+g2[x[0]]+'"></div>';}).join('')+'</div>',buttons:[{label:'Salvar',cls:'btn-acc',val:'ok'},{label:'Cancelar',cls:'btn-ghost',val:null}]});
+    F.forEach(function(x){var el=$('#g_'+x[0]);vals[x[0]]=num(el.value);el.addEventListener('input',function(){vals[x[0]]=num(el.value);});});
+    pr.then(function(v){if(v!=='ok')return;if(F.some(function(x){return !(vals[x[0]]>0);})){toast('Meta inválida.');return;}db.goals=vals;save();render();});
+  }
+  else return false;
+  return true;
+}
+/* médias só dos dias com registro, para o texto da semana */
+function foodWeekText(ws){
+  var n=0,t=[0,0,0,0],wn=0,w=0;
+  for(var i=0;i<7;i++){var d=new Date(ws);d.setDate(d.getDate()+i);var r=dayTotals(todayStr(d));if(r.t[0]>0){n++;t=t.map(function(q,j){return q+r.t[j];});}if(r.w>0){wn++;w+=r.w;}}
+  return (n?'\n\nComida, média de '+n+(n===1?' dia registrado: ':' dias registrados: ')+Math.round(t[0]/n)+' kcal, P '+Math.round(t[1]/n)+' g, C '+Math.round(t[2]/n)+' g, G '+Math.round(t[3]/n)+' g':'')+(wn?'\nÁgua, média de '+wn+(wn===1?' dia: ':' dias: ')+fmtL(w/wn):'');
+}
+
 /* ================= CHECK-IN ================= */
 var CI_F=[['sono','Sono','1 = ruim · 5 = ótimo'],['energia','Energia','1 = baixa · 5 = alta'],['dores','Dores / fadiga','1 = nenhuma · 5 = muita'],['mot','Motivação','1 = baixa · 5 = alta']];
 function viewCheckin(){
@@ -947,7 +1122,7 @@ function viewPerfil(){
    '<button class="btn-acc btn-big" data-a="export">⬇ Exportar backup (arquivo JSON)</button><button class="btn-ghost btn-big" style="margin-top:10px" data-a="copy">Copiar backup (texto)</button><button class="btn-big" style="margin-top:10px" data-a="import">⬆ Importar de arquivo JSON</button><input type="file" id="impFile" accept="application/json,.json,text/plain" style="display:none"><button class="btn-ghost btn-big" style="margin-top:10px" data-a="paste">Importar colando o texto</button>'+
    '<button class="btn-danger btn-big" style="margin-top:10px" data-a="reset">Apagar todos os dados</button></div>';
   h+='<h2>Usar no celular</h2><div class="card"><div class="sub" style="line-height:1.5">Abra este arquivo (<b>index.html</b>) diretamente no <b>Chrome</b> ou <b>Safari</b> — não pela prévia do WhatsApp/Arquivos. Se estiver hospedado em https, use “Adicionar à tela inicial” para instalar como app. Os dados ficam no navegador onde você usa o app.</div></div>';
-  h+='<div class="sub" style="text-align:center;margin:18px 0">GYN Treino · versão 3.0 · funciona offline · sem envio de dados</div>';
+  h+='<div class="sub" style="text-align:center;margin:18px 0">GYN Treino · versão 3.1 · funciona offline · sem envio de dados</div>';
   return h;
 }
 function exportData(){
@@ -987,6 +1162,10 @@ function importText(text){
       Object.keys(n.exnotes).forEach(function(x){if(!db.exnotes[x])db.exnotes[x]=n.exnotes[x];});
       Object.keys(n.subs).forEach(function(x){if(!db.subs[x])db.subs[x]=n.subs[x];});
       Object.keys(n.weeks).forEach(function(x){if(!db.weeks[x])db.weeks[x]=n.weeks[x];});
+      Object.keys(n.vac).forEach(function(x){db.vac[x]=true;});
+      n.cardio.forEach(function(c){if(!db.cardio.some(function(y){return y.id===c.id;}))db.cardio.push(c);});
+      Object.keys(n.food).forEach(function(x){if(!db.food[x])db.food[x]=n.food[x];});
+      n.foods.forEach(function(f){if(!db.foods.some(function(y){return y[0]===f[0];}))db.foods.push(f);});if(!db.whey)db.whey=n.whey;
       if(!db.settings.planStart&&n.settings.planStart)db.settings.planStart=n.settings.planStart;
     }
     save();toast('Dados importados ✓');render();
@@ -1006,8 +1185,9 @@ document.addEventListener('click',function(ev){
   if(ds.vol){volOff=Math.min(0,volOff+(+ds.vol));render();return;}
   if(ds.tog){db.settings[ds.tog]=!db.settings[ds.tog];save();if(ds.tog==='beep'&&db.settings.beep){audio();beep();}if(ds.tog==='wake'&&!db.settings.wake)unwake();render();return;}
   var a=ds.a;if(!a)return;
+  if(foodAction(a,ds)||dailyAction(a,ds))return;
   var k=route.arg;
-  if(a==='back'){if(navCount>0&&history.length>1){navCount--;history.back();}else go(route.name==='checkin'?'/prog':'/treino');}
+  if(a==='back'){if(navCount>0&&history.length>1){navCount--;history.back();}else go(route.name==='checkin'?'/prog':route.name==='dieta'?'/dieta':'/treino');}
   else if(a==='r-skip')stopRest();
   else if(a==='r-add'&&rest){rest.endAt=Math.max(rest.endAt,Date.now())+30000;rest.total+=30;rest.fired=false;renderRest();}
   else if(a==='start'){audio();startSession(getDraft(k));hap(30);}
@@ -1073,6 +1253,7 @@ document.addEventListener('input',function(ev){
   if(ds.f&&ds.ex){var s=dxOf(route.arg,ds.ex).sets[+ds.set];s[ds.f]=t.value.trim();save();}
   else if(ds.exnote){var v=t.value.slice(0,120);if(v.trim())db.exnotes[ds.exnote]=v;else delete db.exnotes[ds.exnote];save();}
   else if(t.id==='notes'){getDraft(route.arg).notes=t.value;save();}
+  else if(t.id==='fq')$('#fres').innerHTML=foodResults(t.value);
   else if(t.id==='ciNotes'&&ci)ci.notes=t.value;
   else if(t.id==='ciKg'&&ci)ci.kg=t.value;
 });

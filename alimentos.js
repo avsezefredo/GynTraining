@@ -2,6 +2,7 @@
    Fonte: TACO — Tabela Brasileira de Composição de Alimentos, 4ª ed. ampliada e revisada. NEPA/UNICAMP, 2011.
    Medidas caseiras: IBGE, POF 2008-2009, Tabela de Medidas Referidas para os Alimentos Consumidos no Brasil.
    Extraído do pacote npm taco-br-mcp 0.2.0, que associa as duas tabelas. Traço (Tr) entra como 0. Alimento sem energia publicada ficou de fora.
+   Peso de 1 clara (33 g, ovo grande): USDA FoodData Central, FDC 172183.
    Exceção: o whey não existe na TACO; é a média genérica do USDA FoodData Central, FDC 173180. */
 window.GYN_ALIMENTOS=[
 [1,"Arroz, integral, cozido",124,2.6,25.8,1,[["colher de sopa",20],["concha",117]]],
@@ -481,7 +482,7 @@ window.GYN_ALIMENTOS=[
 [483,"Refrigerante, tipo limão",40,0,10.3,0],
 [484,"Omelete, de queijo",268,15.6,0.4,22],
 [485,"Ovo, de codorna, inteiro, cru",177,13.7,0.8,12.7,[["unidade",10]]],
-[486,"Ovo, de galinha, clara, cozida",59,13.4,0,0.1],
+[486,"Ovo, de galinha, clara, cozida",59,13.4,0,0.1,[["unidade",33]]],
 [487,"Ovo, de galinha, gema, cozida",353,15.9,1.6,30.8],
 [488,"Ovo, de galinha, inteiro, cozido",146,13.3,0.6,9.5,[["unidade",45]]],
 [489,"Ovo, de galinha, inteiro, cru",143,13,1.6,8.9],

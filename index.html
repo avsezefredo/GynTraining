@@ -177,6 +177,8 @@ th{color:var(--mut);font-size:12px;text-transform:uppercase}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .modal>div{background:var(--card);border:1px solid var(--line);border-radius:22px;width:100%;max-width:520px;padding:20px;margin-bottom:env(safe-area-inset-bottom);max-height:88vh;overflow:auto;animation:vin .2s}
 .modal .btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.vtx{color:var(--tx);font-size:19px;line-height:1.45;font-weight:700}
+.vq{border-left:3px solid var(--acc);padding-left:12px;color:var(--tx);line-height:1.45}
 .modal .mb{color:var(--mut);font-size:15px;margin:8px 0 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + 90px + env(safe-area-inset-bottom));background:#e9edf3;color:#111;padding:12px 18px;border-radius:99px;font-weight:700;z-index:200;max-width:90%;text-align:center;box-shadow:0 6px 24px #0008;animation:vin .2s}
 .empty{text-align:center;color:var(--mut);padding:34px 10px}
@@ -203,6 +205,7 @@ label.l{display:block;font-size:12px;font-weight:800;color:var(--mut);text-trans
 <div id="restHost"></div>
 <nav class="nav" id="nav" aria-label="Navegação principal"></nav>
 <script src="alimentos.js"></script>
+<script src="versiculos.js"></script>
 <script>
 (function(){
 'use strict';
@@ -358,7 +361,7 @@ function rawWrite(s){
 }
 function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function pad(n){return (n<10?'0':'')+n;}
-function defDB(){return {v:3,sessions:[],drafts:{},body:[],checkins:[],exnotes:{},subs:{},weeks:{},vac:{},cardio:[],food:{},foods:[],whey:null,goals:Object.assign({},GOALS),settings:{beep:true,vib:true,auto:true,wake:true,name:'Acássio',start:todayStr(),planStart:''},backupAt:null};}
+function defDB(){return {v:3,sessions:[],drafts:{},body:[],checkins:[],exnotes:{},subs:{},weeks:{},vac:{},cardio:[],food:{},foods:[],whey:null,verse:null,vfav:{},goals:Object.assign({},GOALS),settings:{beep:true,vib:true,auto:true,wake:true,verse:true,name:'Acássio',start:todayStr(),planStart:''},backupAt:null};}
 function normalize(d){
   var b=defDB();
   if(!d||typeof d!=='object'||Array.isArray(d))return b;
@@ -375,6 +378,8 @@ function normalize(d){
   o.food=(d.food&&typeof d.food==='object')?d.food:{};
   o.foods=Array.isArray(d.foods)?d.foods:[];
   o.whey=Array.isArray(d.whey)?d.whey:null;
+  o.verse=(d.verse&&typeof d.verse.d==='string'&&d.verse.i>=0)?{d:d.verse.d,i:Math.floor(d.verse.i)}:null;
+  o.vfav=(d.vfav&&typeof d.vfav==='object')?d.vfav:{};
   o.goals=Object.assign({},GOALS,(d.goals&&typeof d.goals==='object')?d.goals:{});
   o.settings=Object.assign({},b.settings,(d.settings&&typeof d.settings==='object')?d.settings:{});
   o.backupAt=d.backupAt||null;
@@ -442,7 +447,7 @@ function topKg(x){return x.sets.reduce(function(m,z){return z.done?Math.max(m,nu
 function hap(p){try{if(db.settings.vib&&navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},2600);}
 function modal(o){return new Promise(function(res){
-  var m=document.createElement('div');m.className='modal';
+  var m=document.createElement('div');m.className='modal'+(o.cls?' '+o.cls:'');
   m.innerHTML='<div role="dialog" aria-modal="true"><h3>'+esc(o.title)+'</h3><div class="mb">'+(o.html||esc(o.body||''))+'</div>'+(o.input?'<input class="f" id="mInput" style="margin-top:12px" placeholder="'+esc(o.input.placeholder||'')+'" value="'+esc(o.input.value||'')+'">':'')+(o.area?'<textarea class="f" id="mArea" style="margin-top:12px;min-height:140px;font-size:13px" placeholder="'+esc(o.area.placeholder||'')+'">'+esc(o.area.value||'')+'</textarea>':'')+'<div class="btns">'+o.buttons.map(function(b,i){return '<button data-i="'+i+'" class="'+(b.cls||'')+'">'+esc(b.label)+'</button>';}).join('')+'</div></div>';
   function close(v){var inp=m.querySelector('#mInput'),ar=m.querySelector('#mArea');o.text=inp?inp.value:(ar?ar.value:'');if(m.parentNode)m.parentNode.removeChild(m);res(v);}
   m.addEventListener('click',function(ev){var b=ev.target.closest?ev.target.closest('button'):null;if(b&&b.getAttribute('data-i')!==null)close(o.buttons[+b.getAttribute('data-i')].val);else if(ev.target===m)close(null);});
@@ -589,7 +594,7 @@ function tick(){
   if(c&&route.name==='dia'){var d=db.drafts[route.arg];if(d&&d.startedAt){var sec=(now-d.startedAt)/1000;c.textContent=fmtT(sec);}}
 }
 setInterval(function(){try{tick();}catch(e){}},500);
-document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();if(route.name==='dia')wake();}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();if(route.name==='dia')wake();openVerseOfDay();}});
 
 /* ================= ROTEAMENTO ================= */
 var route={name:'home',arg:null},navCount=0,openEx={},progTab='semana',histEx='seg-supino-inc',volOff=0,ci=null;
@@ -689,6 +694,7 @@ function viewHome(){
   }
   h+=foodCard();
   h+=dailyCard(ws);
+  h+=verseCard();
   h+=weekCard(ws);
   /* próximo treino */
   var nx=nextWorkout();
@@ -1130,6 +1136,38 @@ function viewCheckin(){
   return h;
 }
 
+/* ================= VERSÍCULO DO DIA ================= */
+/* db.verse={d:último dia lido, i:posição na lista}. Avança um por dia aberto, então nenhum é pulado quando ele fica dias sem abrir. */
+var VERSES=window.VERSES||[];
+function verseIdx(){var v=db.verse;return !v?0:(v.d===todayStr()?v.i:v.i+1)%VERSES.length;}
+function verseByRef(r){return VERSES.filter(function(v){return v[0]===r;})[0]||null;}
+function verseFavs(){return Object.keys(db.vfav).filter(verseByRef).sort(function(a,b){return db.vfav[b]-db.vfav[a];});}
+function favBtn(ref){var on=!!db.vfav[ref];return '<button class="btn-ghost btn-sm" data-a="vfav" data-ref="'+esc(ref)+'" aria-pressed="'+on+'">'+(on?'★ Salvo':'☆ Salvar')+'</button>';}
+function verseHtml(v){return '<div class="vtx">'+esc(v[1])+'</div><div class="row" style="margin-top:8px"><div class="sp">'+esc(v[0])+'</div>'+favBtn(v[0])+'</div><p style="line-height:1.5">'+esc(v[2])+'</p><div class="vq"><b>Para refletir:</b> '+esc(v[3])+'</div>';}
+function showVerse(cls){return modal({title:'Versículo do dia',cls:cls,html:verseHtml(VERSES[verseIdx()]),buttons:[{label:'Continuar',cls:'btn-acc',val:1}]});}
+function training(){return Object.keys(db.drafts).some(function(k){var t=db.drafts[k]&&db.drafts[k].startedAt;return t&&Date.now()-t<4*36e5;});}
+/* só na primeira abertura do dia, e nunca por cima de um treino ou de outra janela */
+function openVerseOfDay(){
+  var k=todayStr();
+  if(!VERSES.length||!db.settings.verse||(db.verse&&db.verse.d===k)||route.name!=='home'||training()||document.querySelector('.modal'))return;
+  var i=verseIdx();
+  showVerse('vday').then(function(){db.verse={d:k,i:i};save();});
+}
+function verseCard(){
+  if(!VERSES.length||!db.settings.verse)return '';
+  var v=VERSES[verseIdx()],n=verseFavs().length;
+  return '<h2>Versículo do dia</h2><button class="li" data-a="vopen"><span class="sp"><div class="tt">'+esc(v[0])+'</div><div class="ss">Ler de novo</div></span>'+ICON.right+'</button>'+(n?'<button class="btn-ghost btn-sm" style="width:100%" data-a="vfavs">Meus favoritos ('+n+')</button>':'');
+}
+function verseAction(a,ds,t){
+  if(a==='vopen')showVerse();
+  else if(a==='vfavs')modal({title:'Meus favoritos',html:verseFavs().map(function(r,i){return '<div style="'+(i?'border-top:1px solid var(--line);margin-top:18px;padding-top:18px':'')+'">'+verseHtml(verseByRef(r))+'</div>';}).join(''),buttons:[{label:'Fechar',cls:'btn-acc',val:1}]});
+  else if(a==='vfav'){
+    if(db.vfav[ds.ref])delete db.vfav[ds.ref];else db.vfav[ds.ref]=Date.now();
+    save();t.outerHTML=favBtn(ds.ref);if(route.name==='home')rerender();
+  }else return false;
+  return true;
+}
+
 /* ================= PERFIL ================= */
 function tog(key,label,desc){return '<div class="tog"><div><div style="font-weight:700">'+label+'</div><div class="sub" style="font-size:13px">'+desc+'</div></div><button class="sw'+(db.settings[key]?' on':'')+'" data-tog="'+key+'" role="switch" aria-checked="'+(!!db.settings[key])+'" aria-label="'+label+'"></button></div>';}
 function viewPerfil(){
@@ -1138,12 +1176,12 @@ function viewPerfil(){
   var h='<div class="hdr"><div class="avatar" style="width:56px;height:56px;font-size:22px">'+esc(nm?nm.charAt(0).toUpperCase():'G')+'</div><div class="sp"><div class="nm">'+esc(nm||'Atleta')+'</div><div class="hi">6 treinos por semana · hipertrofia</div></div></div>'+memWarn();
   h+='<div class="kpis"><div class="kpi"><b>'+ns+'</b><span>Treinos</span></div><div class="kpi"><b>'+sets+'</b><span>Séries</span></div><div class="kpi"><b>'+(vol>=1000?(Math.round(vol/100)/10).toString().replace('.',',')+' t':Math.round(vol)+' kg')+'</b><span>Volume total</span></div></div>';
   h+='<h2>Conta</h2><div class="card"><label class="l" for="cfgName" style="margin-top:0">Seu nome</label><input class="f" id="cfgName" value="'+esc(db.settings.name||'')+'" placeholder="Como quer ser chamado?" maxlength="30"><label class="l" for="startDate">Início do plano</label><input class="f" type="date" id="startDate" value="'+esc(db.settings.planStart||'')+'"><div class="sub" style="font-size:12px;margin-top:4px">Usado para lembrar da semana leve. Se ficar vazio, conta a partir do primeiro treino salvo.</div></div>';
-  h+='<h2>Preferências</h2><div class="card" style="padding:4px 16px">'+tog('beep','Som no descanso','Bipe ao terminar o descanso')+tog('vib','Vibração','Vibra ao concluir série e no fim do descanso (não funciona no iPhone)')+tog('auto','Cronômetro automático','Inicia o descanso ao concluir uma série')+tog('wake','Manter tela ligada','Durante o treino, quando o aparelho permitir')+'</div>';
+  h+='<h2>Preferências</h2><div class="card" style="padding:4px 16px">'+tog('beep','Som no descanso','Bipe ao terminar o descanso')+tog('vib','Vibração','Vibra ao concluir série e no fim do descanso (não funciona no iPhone)')+tog('auto','Cronômetro automático','Inicia o descanso ao concluir uma série')+tog('verse','Versículo do dia','Aparece na primeira abertura do dia')+tog('wake','Manter tela ligada','Durante o treino, quando o aparelho permitir')+'</div>';
   h+='<h2>Dados</h2><div class="card"><div class="sub" style="margin-bottom:10px">'+(mode==='local'?'Tudo fica salvo neste navegador (localStorage). Faça backup de vez em quando.':'Armazenamento do navegador indisponível — exporte o backup para não perder nada.')+(db.backupAt?'<br>Último backup: '+fmtDateFull(db.backupAt):'<br>Nenhum backup feito ainda.')+'</div>'+
    '<button class="btn-acc btn-big" data-a="export">⬇ Exportar backup (arquivo JSON)</button><button class="btn-ghost btn-big" style="margin-top:10px" data-a="copy">Copiar backup (texto)</button><button class="btn-big" style="margin-top:10px" data-a="import">⬆ Importar de arquivo JSON</button><input type="file" id="impFile" accept="application/json,.json,text/plain" style="display:none"><button class="btn-ghost btn-big" style="margin-top:10px" data-a="paste">Importar colando o texto</button>'+
    '<button class="btn-danger btn-big" style="margin-top:10px" data-a="reset">Apagar todos os dados</button></div>';
   h+='<h2>Usar no celular</h2><div class="card"><div class="sub" style="line-height:1.5">Abra este arquivo (<b>index.html</b>) diretamente no <b>Chrome</b> ou <b>Safari</b> — não pela prévia do WhatsApp/Arquivos. Se estiver hospedado em https, use “Adicionar à tela inicial” para instalar como app. Os dados ficam no navegador onde você usa o app.</div></div>';
-  h+='<div class="sub" style="text-align:center;margin:18px 0">GYN Treino · versão 3.3 · funciona offline · sem envio de dados</div>';
+  h+='<div class="sub" style="text-align:center;margin:18px 0">GYN Treino · versão 3.4 · funciona offline · sem envio de dados</div>';
   return h;
 }
 function exportData(){
@@ -1187,6 +1225,7 @@ function importText(text){
       n.cardio.forEach(function(c){if(!db.cardio.some(function(y){return y.id===c.id;}))db.cardio.push(c);});
       Object.keys(n.food).forEach(function(x){if(!db.food[x])db.food[x]=n.food[x];});
       n.foods.forEach(function(f){if(!db.foods.some(function(y){return y[0]===f[0];}))db.foods.push(f);});if(!db.whey)db.whey=n.whey;
+      Object.keys(n.vfav).forEach(function(x){if(!db.vfav[x])db.vfav[x]=n.vfav[x];});if(!db.verse)db.verse=n.verse;
       if(!db.settings.planStart&&n.settings.planStart)db.settings.planStart=n.settings.planStart;
     }
     save();toast('Dados importados ✓');render();
@@ -1206,7 +1245,7 @@ document.addEventListener('click',function(ev){
   if(ds.vol){volOff=Math.min(0,volOff+(+ds.vol));render();return;}
   if(ds.tog){db.settings[ds.tog]=!db.settings[ds.tog];save();if(ds.tog==='beep'&&db.settings.beep){audio();beep();}if(ds.tog==='wake'&&!db.settings.wake)unwake();render();return;}
   var a=ds.a;if(!a)return;
-  if(foodAction(a,ds)||dailyAction(a,ds))return;
+  if(foodAction(a,ds)||dailyAction(a,ds)||verseAction(a,ds,t))return;
   var k=route.arg;
   if(a==='back'){if(navCount>0&&history.length>1){navCount--;history.back();}else go(route.name==='checkin'?'/prog':route.name==='dieta'?'/dieta':'/treino');}
   else if(a==='r-skip')stopRest();
@@ -1294,7 +1333,7 @@ function swUpdates(){
   sw.addEventListener('controllerchange',function(){
     if(!had){had=true;return;}
     if(busy)return;busy=true;
-    if(Date.now()-t0<8000&&!document.querySelector('.modal')&&route.name!=='checkin'&&route.arg!=='novo'){location.reload();return;}
+    if(Date.now()-t0<8000&&!document.querySelector('.modal:not(.vday)')&&route.name!=='checkin'&&route.arg!=='novo'){location.reload();return;}
     var b=document.createElement('button');b.id='newver';b.className='btn-ok';b.textContent='Versão nova disponível. Toque para atualizar';
     b.style.cssText='position:fixed;left:16px;right:16px;top:calc(10px + env(safe-area-inset-top));z-index:150;box-shadow:0 6px 24px #000a';
     b.addEventListener('click',function(){location.reload();});document.body.appendChild(b);
@@ -1318,7 +1357,7 @@ function pwa(){
 }
 
 /* ================= INÍCIO ================= */
-load();save();parseHash();if(route.name==='dia')resetOpen(route.arg);render(true);pwa();
+load();save();parseHash();if(route.name==='dia')resetOpen(route.arg);render(true);openVerseOfDay();pwa();
 window.__gyn={get db(){return db;},W:W,get mode(){return mode;}};
 })();
 </script>

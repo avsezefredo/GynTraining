@@ -1004,14 +1004,17 @@ function dailyAction(a,ds){
 
 /* ================= COMIDA E ÁGUA ================= */
 var BUTTER=[261,5,'Manteiga'];
-var EGGS={488:['Ovo inteiro','ovo inteiro','ovos inteiros'],486:['Clara','clara','claras']};
+var EGGS={488:['ovo inteiro','ovos inteiros'],486:['clara','claras'],490:['ovo frito','ovos fritos']};
 function hasEgg(g){return g.it.some(function(x){return EGGS[x[0]];});}
-/* nome depois de mudar os gramas: ovos e claras mostram a contagem quando ela é exata; nos demais a medida antiga sai do nome */
-function renameFor(it,gr){
-  var e=EGGS[it.id],f=foodById(it.id),u=f&&f[6]&&f[6][0],k=e&&u?gr/u[1]:0;
-  if(e&&/^(\d+ (ovo|clara)|Ovo inteiro|Clara)/.test(it.n))return k>=1&&k%1===0?k+' '+e[k===1?1:2]:e[0];
-  return it.n.replace(/ \([^)]*(unidade|fatia|colher)[^)]*\)$/,'');
+function eggUnit(id){var f=EGGS[id]&&foodById(id);return f&&f[6]?f[6][0][1]:0;}
+/* ovos e claras aparecem sempre pela quantidade, também em refeições registradas antes só com gramas */
+function eggCount(id,gr){var u=eggUnit(id);return u?Math.max(.5,Math.round(gr/u*2)/2):0;}
+function itemLabel(x){
+  var k=eggCount(x.id,x.gr);if(!k)return x.n;
+  return (Math.abs(x.gr/eggUnit(x.id)-k)>.01?'cerca de ':'')+fmtKg(k)+' '+EGGS[x.id][k>1?1:0];
 }
+/* ao mudar os gramas, a medida antiga sai do nome */
+function baseName(n){return n.replace(/ \([^)]*(unidade|fatia|colher)[^)]*\)$/,'');}
 var foodDay=null; // null = hoje
 function dayKey(){return foodDay||todayStr();}
 function foodOf(k){var d=db.food[k]||{};return {m:MEALS.map(function(_,i){return (d.m&&d.m[i])||[];}),w:d.w||[]};}
@@ -1047,7 +1050,7 @@ function viewDieta(){
   MEALS.forEach(function(m,i){
     var it=d.m[i];
     h+='<div class="card" data-meal="'+i+'"><div class="row"><h3 class="sp">'+m.n+'</h3></div>'+(it.length?'<div class="sub">'+macroTxt(sumItems(it))+'</div>':'');
-    h+=it.map(function(x,j){return '<div class="row" style="border-bottom:1px solid var(--line)"><button class="sp" style="background:none;text-align:left;padding:8px 0;font-weight:500" data-a="fgram" data-m="'+i+'" data-j="'+j+'">'+esc(x.n)+'<div class="sub" style="font-size:13px">'+fmtKg(x.gr)+' g · '+Math.round(x.v[0]*x.gr/100)+' kcal · P '+Math.round(x.v[1]*x.gr/100)+' g</div></button><button class="btn-ghost btn-sm" data-a="fdel" data-m="'+i+'" data-j="'+j+'" aria-label="Remover '+esc(x.n)+'">✕</button></div>';}).join('');
+    h+=it.map(function(x,j){return '<div class="row" style="border-bottom:1px solid var(--line)"><button class="sp" style="background:none;text-align:left;padding:8px 0;font-weight:500" data-a="fgram" data-m="'+i+'" data-j="'+j+'"><b>'+esc(itemLabel(x))+'</b><div class="sub" style="font-size:13px">'+fmtKg(x.gr)+' g · '+Math.round(x.v[0]*x.gr/100)+' kcal · P '+Math.round(x.v[1]*x.gr/100)+' g</div></button><button class="btn-ghost btn-sm" data-a="fdel" data-m="'+i+'" data-j="'+j+'" aria-label="Remover '+esc(itemLabel(x))+'">✕</button></div>';}).join('');
     h+='<div class="row" style="margin-top:10px"><button class="btn-acc btn-sm sp" data-nav="dieta/sug/'+i+'">Ver sugestões</button><button class="btn-sm sp" data-nav="dieta/add/'+i+'">Buscar alimento</button></div></div>';
   });
   h+='<div class="sub" style="font-size:12.5px;margin:8px 2px">Metas são estimativas por fórmula, para ajustar pela média do seu peso. Alimentos: tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011). Medidas caseiras: IBGE, POF 2008-2009. Clara de 33 g e whey: média do USDA, o whey até você informar o seu rótulo.</div>';
@@ -1056,9 +1059,9 @@ function viewDieta(){
 function subTop(t){return '<div class="top"><button class="back btn-ghost" data-nav="dieta" aria-label="Voltar">'+ICON.back+'</button><h1>'+t+'</h1></div>';}
 function viewSug(){
   var m=MEALS[route.m],left=db.goals.kcal-dayTotals(dayKey()).t[0];
-  return subTop(m.n)+'<div class="sub">Pesos com a comida já pronta. Depois de adicionar, toque no alimento para mudar os gramas.</div>'+SUG.map(function(g,i){
+  return subTop(m.n)+'<div class="sub">Pesos com a comida já pronta. Depois de adicionar, toque no alimento para mudar a quantidade.</div>'+SUG.map(function(g,i){
     if(g.t!==m.t)return '';var it=sugItems(g),t=sumItems(it);
-    return '<div class="card" data-sug="'+i+'"><h3>'+esc(g.n)+'</h3>'+(g.tag?'<span class="pill">'+esc(g.tag)+'</span> ':'')+(t[0]>left?'<span class="pill bad">passa da meta de hoje</span>':'')+'<div style="margin:6px 0;font-size:14.5px">'+macroTxt(t)+'</div><div class="sub">'+it.map(function(x){return (/\)$/.test(x.n)?esc(x.n.slice(0,-1))+', '+fmtKg(x.gr)+' g)':esc(x.n)+' ('+fmtKg(x.gr)+' g)');}).join(' · ')+'</div>'+(hasEgg(g)?'<div class="sub" style="margin-top:6px"><b>Ovos mexidos ou cozidos.</b> O total considera preparo sem gordura.</div>':'')+'<button class="btn-acc btn-sm" style="width:100%;margin-top:10px" data-a="sugadd" data-i="'+i+'">Adicionar</button>'+(hasEgg(g)?'<button class="btn-ghost btn-sm" style="width:100%;margin-top:8px" data-a="sugadd" data-i="'+i+'" data-b="1">Mexidos com 5 g de manteiga (+'+Math.round(sumItems([mkItem.apply(null,BUTTER)])[0])+' kcal)</button>':'')+'</div>';
+    return '<div class="card" data-sug="'+i+'"><h3>'+esc(g.n)+'</h3>'+(g.tag?'<span class="pill">'+esc(g.tag)+'</span> ':'')+(t[0]>left?'<span class="pill bad">passa da meta de hoje</span>':'')+'<div style="margin:6px 0;font-size:14.5px">'+macroTxt(t)+'</div><ul class="t" style="color:var(--tx)">'+it.map(function(x){return '<li><b>'+esc(itemLabel(x))+'</b> <span class="sub">'+fmtKg(x.gr)+' g</span></li>';}).join('')+'</ul>'+(hasEgg(g)?'<div class="sub" style="margin-top:6px"><b>Ovos mexidos ou cozidos.</b> O total considera preparo sem gordura.</div>':'')+'<button class="btn-acc btn-sm" style="width:100%;margin-top:10px" data-a="sugadd" data-i="'+i+'">Adicionar</button>'+(hasEgg(g)?'<button class="btn-ghost btn-sm" style="width:100%;margin-top:8px" data-a="sugadd" data-i="'+i+'" data-b="1">Mexidos com 5 g de manteiga (+'+Math.round(sumItems([mkItem.apply(null,BUTTER)])[0])+' kcal)</button>':'')+'</div>';
   }).join('');
 }
 function plain(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
@@ -1066,11 +1069,17 @@ function foodResults(q){
   var w=plain(q).split(/\s+/).filter(Boolean),a=allFoods();
   a=w.length?a.filter(function(f){var n=plain(f[1]);return w.every(function(x){return n.indexOf(x)>=0;});}):db.foods.concat(a.filter(function(f){return f[0]==='whey';}));
   if(!a.length)return '<div class="empty">'+(w.length?'Nada encontrado. Cadastre pelo rótulo.':'Digite o nome do alimento.')+'</div>';
-  return a.slice(0,40).map(function(f){f=foodById(f[0]);return '<button class="li" style="min-height:56px;padding:10px 14px" data-a="fpick" data-id="'+esc(f[0])+'"><span class="sp"><div style="font-weight:700">'+esc(f[1])+'</div><div class="ss">100 g: '+Math.round(f[2])+' kcal · P '+fmtKg(f[3])+' · C '+fmtKg(f[4])+' · G '+fmtKg(f[5])+'</div></span></button>';}).join('')+(a.length>40?'<div class="sub">Mostrando 40 de '+a.length+'. Digite mais para filtrar.</div>':'');
+  return a.slice(0,40).map(function(f){f=foodById(f[0]);return '<button class="li" style="min-height:56px;padding:10px 14px" data-a="fpick" data-id="'+esc(f[0])+'"><span class="sp"><div style="font-weight:700">'+esc(f[1])+'</div><div class="ss">'+(eggUnit(f[0])?'1 '+EGGS[f[0]][0]+' ('+fmtKg(eggUnit(f[0]))+' g): '+Math.round(f[2]*eggUnit(f[0])/100)+' kcal · P '+fmtKg(Math.round(f[3]*eggUnit(f[0])/10)/10)+' g</div><div class="ss">':'')+'100 g: '+Math.round(f[2])+' kcal · P '+fmtKg(f[3])+' · C '+fmtKg(f[4])+' · G '+fmtKg(f[5])+'</div></span></button>';}).join('')+(a.length>40?'<div class="sub">Mostrando 40 de '+a.length+'. Digite mais para filtrar.</div>':'');
 }
 function viewAdd(){return subTop('Buscar alimento')+'<input class="f" id="fq" type="search" autocomplete="off" placeholder="ex.: frango grelhado" aria-label="Buscar alimento"><button class="btn-ghost btn-sm" style="width:100%;margin:10px 0" data-nav="dieta/novo/'+route.m+'">Cadastrar pelo rótulo</button><div id="fres">'+foodResults('')+'</div>';}
 function viewNovo(){
   return subTop('Cadastrar alimento')+'<div class="card"><label class="l" for="nfN" style="margin-top:0">Nome</label><input class="f" id="nfN" maxlength="50" placeholder="ex.: Iogurte da marca X"><div class="fld">'+[['nfG','Porção do rótulo (g)'],['nfK','Calorias (kcal)'],['nfP','Proteína (g)'],['nfC','Carboidrato (g)'],['nfF','Gordura (g)']].map(function(x){return '<div><label class="l" for="'+x[0]+'">'+x[1]+'</label><input class="f" id="'+x[0]+'" type="text" inputmode="decimal"></div>';}).join('')+'</div><div class="row" style="margin-top:12px"><span class="sp">Este é o meu whey (vale também nas sugestões)</span><input type="checkbox" id="nfW" style="width:26px;height:26px"></div><button class="btn-acc btn-big" style="margin-top:14px" data-a="nfsave">Salvar alimento</button></div>';
+}
+/* ovos e claras: pergunta quantos, não quantos gramas. Devolve gramas. */
+function askAmount(id,title,units,cur){
+  var u=eggUnit(id);if(!u)return askGrams(title,units,cur===null?'100':fmtKg(cur));
+  var o={title:(id===486?'Quantas ':'Quantos ')+EGGS[id][1]+'?',html:'1 '+EGGS[id][0]+' = '+fmtKg(u)+' g',input:{placeholder:'quantidade',value:cur===null?'1':fmtKg(eggCount(id,cur))},buttons:[{label:'Salvar',cls:'btn-acc',val:'ok'},{label:'Cancelar',cls:'btn-ghost',val:null}]};
+  return modal(o).then(function(v){if(v!=='ok')return null;var n=num(o.text);if(n===null||n<=0||n>20){toast('Quantidade inválida.');return null;}return Math.round(n*u*10)/10;});
 }
 function askGrams(title,units,cur){
   var o={title:title,html:'Quantos gramas?'+(units&&units.length?'<br>'+units.map(function(u){return '1 '+esc(u[0])+' = '+fmtKg(u[1])+' g';}).join(' · '):''),input:{placeholder:'gramas',value:cur},buttons:[{label:'Salvar',cls:'btn-acc',val:'ok'},{label:'Cancelar',cls:'btn-ghost',val:null}]};
@@ -1080,8 +1089,8 @@ function foodAction(a,ds){
   if(a==='water'){var ml=+ds.v;editFood(function(d){if(ml)d.w.push(ml);else d.w.pop();});var y=window.scrollY;render();try{window.scrollTo(0,y);}catch(e){}}
   else if(a==='fday'){var x=new Date(parseDay(dayKey()));x.setDate(x.getDate()+(+ds.v));var k=todayStr(x);foodDay=k>=todayStr()?null:k;render();}
   else if(a==='sugadd'){var g=SUG[+ds.i],m=route.m;editFood(function(d){d.m[m]=d.m[m].concat(sugItems(g),ds.b?[mkItem.apply(null,BUTTER)]:[]);});toast('Adicionado: '+g.n);go('/dieta');}
-  else if(a==='fpick'){var id=/^\d+$/.test(ds.id)?+ds.id:ds.id,f=foodById(id),m2=route.m;askGrams(f[1],f[6],'100').then(function(n){if(!n)return;editFood(function(d){d.m[m2]=d.m[m2].concat([mkItem(id,n)]);});go('/dieta');});}
-  else if(a==='fgram'){var it=foodOf(dayKey()).m[+ds.m][+ds.j],f2=foodById(it.id);askGrams(renameFor(it,0),f2&&f2[6],fmtKg(it.gr)).then(function(n){if(!n)return;editFood(function(d){var z=d.m[+ds.m][+ds.j];if(n!==z.gr)z.n=renameFor(z,n);z.gr=n;});render();});}
+  else if(a==='fpick'){var id=/^\d+$/.test(ds.id)?+ds.id:ds.id,f=foodById(id),m2=route.m;askAmount(id,f[1],f[6],null).then(function(n){if(!n)return;editFood(function(d){d.m[m2]=d.m[m2].concat([mkItem(id,n)]);});go('/dieta');});}
+  else if(a==='fgram'){var it=foodOf(dayKey()).m[+ds.m][+ds.j],f2=foodById(it.id);askAmount(it.id,baseName(it.n),f2&&f2[6],it.gr).then(function(n){if(!n)return;editFood(function(d){var z=d.m[+ds.m][+ds.j];if(n!==z.gr)z.n=baseName(z.n);z.gr=n;});render();});}
   else if(a==='fdel'){editFood(function(d){d.m[+ds.m].splice(+ds.j,1);});var y2=window.scrollY;render();try{window.scrollTo(0,y2);}catch(e){}}
   else if(a==='nfsave'){
     var nm=$('#nfN').value.trim(),v=['nfG','nfK','nfP','nfC','nfF'].map(function(i){return num($('#'+i).value);}),wh=$('#nfW').checked;
@@ -1134,7 +1143,7 @@ function viewPerfil(){
    '<button class="btn-acc btn-big" data-a="export">⬇ Exportar backup (arquivo JSON)</button><button class="btn-ghost btn-big" style="margin-top:10px" data-a="copy">Copiar backup (texto)</button><button class="btn-big" style="margin-top:10px" data-a="import">⬆ Importar de arquivo JSON</button><input type="file" id="impFile" accept="application/json,.json,text/plain" style="display:none"><button class="btn-ghost btn-big" style="margin-top:10px" data-a="paste">Importar colando o texto</button>'+
    '<button class="btn-danger btn-big" style="margin-top:10px" data-a="reset">Apagar todos os dados</button></div>';
   h+='<h2>Usar no celular</h2><div class="card"><div class="sub" style="line-height:1.5">Abra este arquivo (<b>index.html</b>) diretamente no <b>Chrome</b> ou <b>Safari</b> — não pela prévia do WhatsApp/Arquivos. Se estiver hospedado em https, use “Adicionar à tela inicial” para instalar como app. Os dados ficam no navegador onde você usa o app.</div></div>';
-  h+='<div class="sub" style="text-align:center;margin:18px 0">GYN Treino · versão 3.2 · funciona offline · sem envio de dados</div>';
+  h+='<div class="sub" style="text-align:center;margin:18px 0">GYN Treino · versão 3.3 · funciona offline · sem envio de dados</div>';
   return h;
 }
 function exportData(){
@@ -1279,6 +1288,21 @@ document.addEventListener('change',function(ev){
 document.addEventListener('focusin',function(ev){var t=ev.target;if(t.dataset&&t.dataset.f&&t.select){try{t.select();}catch(e){}}});
 
 /* ================= PWA (somente em http/https; nunca em file://) ================= */
+/* Versão nova: recarrega sozinho se o app acabou de abrir; se já está em uso, mostra um botão. */
+function swUpdates(){
+  var sw=navigator.serviceWorker,had=!!sw.controller,t0=Date.now(),busy=false;
+  sw.addEventListener('controllerchange',function(){
+    if(!had){had=true;return;}
+    if(busy)return;busy=true;
+    if(Date.now()-t0<8000&&!document.querySelector('.modal')&&route.name!=='checkin'&&route.arg!=='novo'){location.reload();return;}
+    var b=document.createElement('button');b.id='newver';b.className='btn-ok';b.textContent='Versão nova disponível. Toque para atualizar';
+    b.style.cssText='position:fixed;left:16px;right:16px;top:calc(10px + env(safe-area-inset-top));z-index:150;box-shadow:0 6px 24px #000a';
+    b.addEventListener('click',function(){location.reload();});document.body.appendChild(b);
+  });
+  sw.register('sw.js').then(function(r){
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update().catch(function(){});});
+  }).catch(function(){});
+}
 function pwa(){
   try{
     var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');
@@ -1288,7 +1312,7 @@ function pwa(){
   try{
     if(/^https?:$/.test(location.protocol)){
       var l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
-      if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+      if('serviceWorker' in navigator)swUpdates();
     }
   }catch(e){}
 }
